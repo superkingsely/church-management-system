@@ -1,4 +1,6 @@
 
+using infrastructure.src.Persistence;
+using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 
 public static class Startup
@@ -7,13 +9,17 @@ public static class Startup
     {
         builder.Services.AddOpenApi();
         builder.Services.AddControllers();
+        builder.Services.AddDbContext<ApplicationDbContext>(options =>
+        options.UseNpgsql(
+        builder.Configuration.GetConnectionString("DefaultConnection")
+    ));
     }
 
     public static void AddAppPipline(this WebApplication app)
     {
         app.MapOpenApi();
         app.MapScalarApiReference();
-        app.UseSwaggerUI(options=>options.SwaggerEndpoint("/openapi/v1.json","CJ CMS api"));
+        app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "CJ CMS api"));
         app.MapControllers();
     }
 }
