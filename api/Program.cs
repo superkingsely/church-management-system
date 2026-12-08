@@ -7,8 +7,8 @@ try
         app.AddAppPipline();
     app.Run();
 }
-catch (System.Exception)
+catch (System.Exception ex)
 {
-    
+    Console.WriteLine($"okay from program.cs error == {ex.Message}");   
     throw;
 }
