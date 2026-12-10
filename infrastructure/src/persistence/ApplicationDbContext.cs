@@ -17,13 +17,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     {
         base.OnModelCreating(modelBuilder);
 
-        // Store enums as strings instead of integers.
-        modelBuilder.Entity<Church>()
-            .Property(c => c.Status)
-            .HasConversion<string>();
-
-        modelBuilder.Entity<UserChurch>()
-            .Property(uc => uc.Status)
-            .HasConversion<string>();
+        modelBuilder.ApplyConfigurationsFromAssembly(
+        typeof(ApplicationDbContext).Assembly);
     }
 }
