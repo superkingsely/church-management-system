@@ -1,4 +1,5 @@
 
+using domain.src.Common;
 using domain.src.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -20,4 +21,43 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         modelBuilder.ApplyConfigurationsFromAssembly(
         typeof(ApplicationDbContext).Assembly);
     }
+     public override int SaveChanges()
+    {
+        ApplyAuditInformation();
+
+        return base.SaveChanges();
+    }
+
+    public override Task<int> SaveChangesAsync(
+        CancellationToken cancellationToken = default)
+    {
+        ApplyAuditInformation();
+
+        return base.SaveChangesAsync(cancellationToken);
+    }
+
+     private void ApplyAuditInformation()
+    {
+        var currentTime = DateTimeOffset.UtcNow;
+
+        var entries = ChangeTracker
+            .Entries<BaseEntity>();
+
+        foreach (var entry in entries)
+        {
+            if (entry.State == EntityState.Added)
+            {
+                entry.Entity.CreatedAt = currentTime;
+            }
+            else if (entry.State == EntityState.Modified)
+            {
+                entry.Entity.LastModifiedAt = currentTime;
+
+                // Prevent changing the original creation timestamp.
+                entry.Property(e => e.CreatedAt).IsModified = false;
+                entry.Property(e => e.CreatedBy).IsModified = false;
+            }
+        }
+    }
+
 }
