@@ -1,4 +1,5 @@
 
+using api.src.Features.Users.Services;
 using infrastructure.src.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
@@ -12,7 +13,10 @@ public static class Startup
         builder.Services.AddDbContext<ApplicationDbContext>(options =>
         options.UseNpgsql(
         builder.Configuration.GetConnectionString("DefaultConnection")
-    ));
+         ));
+        builder.Services.AddHttpContextAccessor();
+
+        builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
     }
 
     public static void AddAppPipline(this WebApplication app)
