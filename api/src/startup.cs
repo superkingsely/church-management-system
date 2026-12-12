@@ -1,4 +1,6 @@
 
+using api.src.Auth.Password;
+using api.src.Features.Registration.RegisterSuperAdmin;
 using api.src.Features.Users.Services;
 using infrastructure.src.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -10,13 +12,21 @@ public static class Startup
     {
         builder.Services.AddOpenApi();
         builder.Services.AddControllers();
+        var connectionstring= builder.Configuration.GetConnectionString("DefaultConnection");
+        if (string.IsNullOrWhiteSpace(connectionstring))
+        {
+            throw new InvalidOperationException(
+                "Database connection string 'DefaultConnection' was not found."
+            );
+        }
         builder.Services.AddDbContext<ApplicationDbContext>(options =>
-        options.UseNpgsql(
-        builder.Configuration.GetConnectionString("DefaultConnection")
-         ));
+        options.UseSqlite(connectionstring ));
+        
         builder.Services.AddHttpContextAccessor();
 
         builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
+        builder.Services.AddScoped<IPasswordHasherService, PasswordHasherService>();
+        builder.Services.AddScoped<RegisterSuperAdminHandler>();
     }
 
     public static void AddAppPipline(this WebApplication app)
