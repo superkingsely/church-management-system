@@ -1,9 +1,18 @@
 
+using System.Text;
+using api.src.Auth.Jwt.Interfaces;
+using api.src.Auth.Jwt.Services;
+using api.src.Auth.Jwt.Settings;
+using api.src.Auth.Login;
 using api.src.Auth.Password;
+using api.src.Auth.RefreshTokens.Interfaces;
+using api.src.Auth.RefreshTokens.Services;
 using api.src.Features.Registration.RegisterSuperAdmin;
 using api.src.Features.Users.Services;
 using infrastructure.src.Persistence;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
 
 public static class Startup
@@ -12,7 +21,7 @@ public static class Startup
     {
         builder.Services.AddOpenApi();
         builder.Services.AddControllers();
-        var connectionstring= builder.Configuration.GetConnectionString("DefaultConnection");
+        var connectionstring = builder.Configuration.GetConnectionString("DefaultConnection");
         if (string.IsNullOrWhiteSpace(connectionstring))
         {
             throw new InvalidOperationException(
@@ -20,13 +29,63 @@ public static class Startup
             );
         }
         builder.Services.AddDbContext<ApplicationDbContext>(options =>
-        options.UseSqlite(connectionstring ));
-        
+        options.UseSqlite(connectionstring));
+
         builder.Services.AddHttpContextAccessor();
 
         builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
         builder.Services.AddScoped<IPasswordHasherService, PasswordHasherService>();
         builder.Services.AddScoped<RegisterSuperAdminHandler>();
+        builder.Services.AddScoped<LoginHandler>();
+        builder.Services.AddScoped<IRefreshTokenService, RefreshTokenService>();
+
+        var jwtSettings = builder.Configuration
+    .GetSection(JwtSettings.SectionName)
+    .Get<JwtSettings>();
+
+        if (jwtSettings is null ||
+            string.IsNullOrWhiteSpace(jwtSettings.Issuer) ||
+            string.IsNullOrWhiteSpace(jwtSettings.Audience) ||
+            string.IsNullOrWhiteSpace(jwtSettings.SecretKey) ||
+            Encoding.UTF8.GetByteCount(jwtSettings.SecretKey) < 32 ||
+            jwtSettings.AccessTokenExpirationMinutes <= 0)
+        {
+            throw new InvalidOperationException(
+                "JWT configuration is missing or invalid."
+            );
+        }
+
+        builder.Services.Configure<JwtSettings>(
+        builder.Configuration.GetSection(JwtSettings.SectionName));
+
+        builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
+
+        builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.MapInboundClaims = false;
+
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = jwtSettings.Issuer,
+
+            ValidateAudience = true,
+            ValidAudience = jwtSettings.Audience,
+
+            ValidateLifetime = true,
+
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(jwtSettings.SecretKey)
+            ),
+
+            ClockSkew = TimeSpan.FromSeconds(30)
+        };
+    });
+
+        builder.Services.AddAuthorization();
     }
 
     public static void AddAppPipline(this WebApplication app)
@@ -34,6 +93,8 @@ public static class Startup
         app.MapOpenApi();
         app.MapScalarApiReference();
         app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "CJ CMS api"));
+        app.UseAuthentication();
+        app.UseAuthorization();
         app.MapControllers();
     }
 }

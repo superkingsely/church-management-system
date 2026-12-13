@@ -120,6 +120,57 @@ namespace infrastructure.src.Persistence.Migrations
                     b.ToTable("Churches", (string)null);
                 });
 
+            modelBuilder.Entity("domain.src.Entities.RefreshToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset?>("LastModifiedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("LastModifiedBy")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ReplacedByTokenHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset?>("RevokedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("TokenFamilyId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TokenFamilyId");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("RefreshTokens", (string)null);
+                });
+
             modelBuilder.Entity("domain.src.Entities.Role", b =>
                 {
                     b.Property<Guid>("Id")
@@ -395,6 +446,17 @@ namespace infrastructure.src.Persistence.Migrations
                     b.ToTable("UserRoles", (string)null);
                 });
 
+            modelBuilder.Entity("domain.src.Entities.RefreshToken", b =>
+                {
+                    b.HasOne("domain.src.Entities.User", "User")
+                        .WithMany("RefreshTokens")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("domain.src.Entities.UserChurch", b =>
                 {
                     b.HasOne("domain.src.Entities.Church", "Church")
@@ -455,6 +517,8 @@ namespace infrastructure.src.Persistence.Migrations
             modelBuilder.Entity("domain.src.Entities.User", b =>
                 {
                     b.Navigation("ChurchMemberships");
+
+                    b.Navigation("RefreshTokens");
 
                     b.Navigation("UserRoles");
                 });
