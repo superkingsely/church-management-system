@@ -5,7 +5,6 @@ using api.src.Auth.Jwt.Services;
 using api.src.Auth.Jwt.Settings;
 using api.src.Auth.Login;
 using api.src.Auth.Password;
-using api.src.Auth.RefreshTokens.Interfaces;
 using api.src.Auth.RefreshTokens.Services;
 using api.src.Features.Registration.RegisterSuperAdmin;
 using api.src.Features.Users.Services;

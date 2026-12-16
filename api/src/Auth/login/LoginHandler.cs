@@ -2,6 +2,7 @@
 using api.src.Auth.Jwt.Interfaces;
 using api.src.Auth.Login.DTOs;
 using api.src.Auth.Password;
+using api.src.Auth.RefreshTokens.Services;
 using domain.src.Entities;
 using infrastructure.src.Persistence;
 using Microsoft.AspNetCore.Identity;
@@ -12,9 +13,11 @@ namespace api.src.Auth.Login;
 public class LoginHandler(
     ApplicationDbContext dbContext,
     IPasswordHasherService passwordHasher,
-    IJwtTokenService jwtTokenService)
+    IJwtTokenService jwtTokenService,
+    IRefreshTokenService refreshTokenService)
 {
     private const int MaxFailedAttempts = 5;
+
     private static readonly TimeSpan LockoutDuration =
         TimeSpan.FromMinutes(15);
 
@@ -24,28 +27,20 @@ public class LoginHandler(
     {
         var normalizedEmail = request.Email.Trim().ToUpperInvariant();
 
-        var user = await dbContext.Users
-            .SingleOrDefaultAsync(
-                u => u.NormalizedEmail == normalizedEmail,
-                cancellationToken);
+        var user = await dbContext.Users.SingleOrDefaultAsync(
+            u => u.NormalizedEmail == normalizedEmail,
+            cancellationToken);
 
-        // Return the same error for unknown and inactive accounts.
         if (user is null || !user.IsActive)
-        {
             throw new UnauthorizedAccessException(
                 "Invalid email or password.");
-        }
 
         var now = DateTimeOffset.UtcNow;
 
-        // Check whether the account is currently locked.
         if (user.LockoutEnd.HasValue && user.LockoutEnd.Value > now)
-        {
             throw new UnauthorizedAccessException(
                 "Invalid email or password.");
-        }
 
-        // Verify the supplied password against the stored hash.
         var verificationResult = passwordHasher.VerifyPassword(
             user,
             user.PasswordHash,
@@ -67,12 +62,15 @@ public class LoginHandler(
                 "Invalid email or password.");
         }
 
-        // Reset failed login information after successful authentication.
         user.AccessFailedCount = 0;
         user.LockoutEnd = null;
         user.LastLoginAt = now;
 
-        var token = jwtTokenService.GenerateAccessToken(user);
+        var accessToken = jwtTokenService.GenerateAccessToken(user);
+
+        var refreshToken = refreshTokenService.Create(user);
+
+        dbContext.RefreshTokens.Add(refreshToken.Entity);
 
         await dbContext.SaveChangesAsync(cancellationToken);
 
@@ -82,9 +80,9 @@ public class LoginHandler(
             FirstName = user.FirstName,
             LastName = user.LastName,
             Email = user.Email,
-            AccessToken = token.AccessToken,
-            TokenType = token.TokenType,
-            ExpiresAt = token.ExpiresAt
+            AccessToken = accessToken.AccessToken,
+            TokenType = accessToken.TokenType,
+            ExpiresAt = accessToken.ExpiresAt
         };
     }
 }
