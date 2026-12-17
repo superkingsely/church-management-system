@@ -107,4 +107,29 @@ public class LoginController(
                 Path = "/api/auth"
             });
     }
+
+
+    [AllowAnonymous]
+    [HttpPost("logout")]
+    public async Task<IActionResult> Logout(
+        CancellationToken cancellationToken)
+    {
+        var refreshToken = Request.Cookies[
+            RefreshTokenCookieName];
+
+        await refreshTokenHandler.RevokeAsync(
+            refreshToken,
+            cancellationToken);
+
+        // Remove the refresh-token cookie from the client.
+        ClearRefreshTokenCookie();
+
+        return Ok(new
+        {
+            Message = "You have been logged out successfully."
+        });
+    }
+
+
+
 }

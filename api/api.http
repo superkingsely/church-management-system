@@ -1,6 +1,24 @@
-@api_HostAddress = http://localhost:5094
+@BaseUrl = http://localhost:5094
 
-GET {{api_HostAddress}}/weatherforecast/
-Accept: application/json
 
-###
+
+
+POST {{BaseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "superkingsely@gmail.com",
+  "password": "superjesus1.c"
+}
+
+
+### Refresh access token
+POST {{BaseUrl}}/api/auth/refresh
+Content-Type: application/json
+
+
+
+### Logout
+POST {{BaseUrl}}/api/auth/logout
+
+

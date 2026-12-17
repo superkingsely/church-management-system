@@ -145,4 +145,39 @@ public class RefreshTokenHandler(
             token.RevokedAt = revokedAt;
         }
     }
+
+
+
+    public async Task RevokeAsync(
+        string? rawRefreshToken,
+        CancellationToken cancellationToken)
+    {
+        // Nothing to revoke if the cookie is missing.
+        if (string.IsNullOrWhiteSpace(rawRefreshToken))
+            return;
+
+        // Hash the raw token before searching the database.
+        var tokenHash = refreshTokenService.HashToken(rawRefreshToken);
+
+        var storedToken = await dbContext.RefreshTokens
+            .SingleOrDefaultAsync(
+                rt => rt.TokenHash == tokenHash,
+                cancellationToken);
+
+        // The token may already be invalid or unknown.
+        if (storedToken is null)
+            return;
+
+        // Revoke only if it is still active.
+        if (!storedToken.RevokedAt.HasValue)
+        {
+            storedToken.RevokedAt = DateTimeOffset.UtcNow;
+
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
+    }
+
+
+    
+
 }
