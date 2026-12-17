@@ -5,6 +5,7 @@ using api.src.Auth.Jwt.Services;
 using api.src.Auth.Jwt.Settings;
 using api.src.Auth.Login;
 using api.src.Auth.Password;
+using api.src.Auth.RefreshTokens.handler;
 using api.src.Auth.RefreshTokens.Services;
 using api.src.Features.Registration.RegisterSuperAdmin;
 using api.src.Features.Users.Services;
@@ -37,6 +38,7 @@ public static class Startup
         builder.Services.AddScoped<RegisterSuperAdminHandler>();
         builder.Services.AddScoped<LoginHandler>();
         builder.Services.AddScoped<IRefreshTokenService, RefreshTokenService>();
+        builder.Services.AddScoped<RefreshTokenHandler>();
 
         var jwtSettings = builder.Configuration
     .GetSection(JwtSettings.SectionName)
