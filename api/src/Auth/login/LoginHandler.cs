@@ -3,7 +3,6 @@ using api.src.Auth.Jwt.Interfaces;
 using api.src.Auth.Login.DTOs;
 using api.src.Auth.Password;
 using api.src.Auth.RefreshTokens.Services;
-using domain.src.Entities;
 using infrastructure.src.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -21,7 +20,7 @@ public class LoginHandler(
     private static readonly TimeSpan LockoutDuration =
         TimeSpan.FromMinutes(15);
 
-    public async Task<LoginResponse> HandleAsync(
+    public async Task<LoginResult> HandleAsync(
         LoginRequest request,
         CancellationToken cancellationToken)
     {
@@ -74,15 +73,22 @@ public class LoginHandler(
 
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        return new LoginResponse
+        return new LoginResult
         {
-            UserId = user.Id,
-            FirstName = user.FirstName,
-            LastName = user.LastName,
-            Email = user.Email,
-            AccessToken = accessToken.AccessToken,
-            TokenType = accessToken.TokenType,
-            ExpiresAt = accessToken.ExpiresAt
+            Response = new LoginResponse
+            {
+                UserId = user.Id,
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+                Email = user.Email,
+                AccessToken = accessToken.AccessToken,
+                TokenType = accessToken.TokenType,
+                ExpiresAt = accessToken.ExpiresAt
+            },
+
+            RefreshToken = refreshToken.Token,
+
+            RefreshTokenExpiresAt = refreshToken.Entity.ExpiresAt
         };
     }
 }
