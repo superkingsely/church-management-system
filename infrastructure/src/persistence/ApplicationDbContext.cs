@@ -15,6 +15,8 @@ public class ApplicationDbContext(
     public DbSet<UserChurch> UserChurches => Set<UserChurch>();
     public DbSet<UserRole> UserRoles => Set<UserRole>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<MembershipTransfer> MembershipTransfers
+    => Set<MembershipTransfer>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
