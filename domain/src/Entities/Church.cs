@@ -33,6 +33,13 @@ public class Church : BaseEntity
     // Status
     public ChurchStatus Status { get; set; } = ChurchStatus.Pending;
     public DateTimeOffset? ActivatedAt { get; set; }
+    // Church hierarchy
+    public Guid? ParentChurchId { get; set; }
+
+    public Church? ParentChurch { get; set; }
+
+    public ICollection<Church> Branches { get; set; }
+        = new List<Church>();
 
     // Relationships
     public ICollection<UserChurch> Members { get; set; }

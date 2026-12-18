@@ -72,5 +72,12 @@ public class ChurchConfiguration : IEntityTypeConfiguration<Church>
         builder.Property(c => c.Status)
             .HasConversion<string>()
             .HasMaxLength(30);
+        // Parent church and branches relationship
+        builder.HasOne(c => c.ParentChurch)
+            .WithMany(c => c.Branches)
+            .HasForeignKey(c => c.ParentChurchId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasIndex(c => c.ParentChurchId);
     }
 }

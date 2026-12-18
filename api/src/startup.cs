@@ -39,6 +39,9 @@ public static class Startup
         builder.Services.AddScoped<LoginHandler>();
         builder.Services.AddScoped<IRefreshTokenService, RefreshTokenService>();
         builder.Services.AddScoped<RefreshTokenHandler>();
+        builder.Services.AddScoped<
+    IUserAuthorizationService,
+    UserAuthorizationService>();
 
         var jwtSettings = builder.Configuration
     .GetSection(JwtSettings.SectionName)
