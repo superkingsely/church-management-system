@@ -1,4 +1,3 @@
-
 using domain.src.Constants;
 using domain.src.Enums;
 using infrastructure.src.Persistence;
@@ -69,7 +68,6 @@ public class UserAuthorizationService(
         Guid churchId,
         CancellationToken cancellationToken = default)
     {
-        // First verify that the church actually exists.
         var churchExists = await context.Churches
             .AsNoTracking()
             .AnyAsync(c => c.Id == churchId, cancellationToken);
@@ -77,14 +75,49 @@ public class UserAuthorizationService(
         if (!churchExists)
             return false;
 
-        // Super Admin can access existing churches for platform
-        // administration, including suspended or archived churches.
         if (await IsSuperAdminAsync(userId, cancellationToken))
             return true;
 
-        // Ordinary users require an active membership
-        // in an active church.
         return await IsActiveChurchMemberAsync(
             userId, churchId, cancellationToken);
+    }
+
+    public async Task<bool> CanCreateBranchAsync(
+        Guid userId,
+        Guid parentChurchId,
+        CancellationToken cancellationToken = default)
+    {
+        // The parent must exist, be active, and be a headquarters.
+        var parentChurch = await context.Churches
+            .AsNoTracking()
+            .Where(c => c.Id == parentChurchId)
+            .Select(c => new
+            {
+                c.ParentChurchId,
+                c.Status
+            })
+            .SingleOrDefaultAsync(cancellationToken);
+
+        if (parentChurch is null)
+            return false;
+
+        // Branches cannot create other branches.
+        if (parentChurch.ParentChurchId != null)
+            return false;
+
+        if (parentChurch.Status != ChurchStatus.Active)
+            return false;
+
+        // Platform Super Admin can manage active headquarters.
+        if (await IsSuperAdminAsync(userId, cancellationToken))
+            return true;
+
+        // Other users must be active members and Church Admins
+        // of this exact headquarters.
+        return await HasChurchRoleAsync(
+            userId,
+            parentChurchId,
+            RoleCodes.ChurchAdmin,
+            cancellationToken);
     }
 }

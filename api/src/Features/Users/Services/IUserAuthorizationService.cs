@@ -1,4 +1,3 @@
-
 namespace api.src.Features.Users.Services;
 
 public interface IUserAuthorizationService
@@ -21,5 +20,12 @@ public interface IUserAuthorizationService
     Task<bool> CanAccessChurchAsync(
         Guid userId,
         Guid churchId,
+        CancellationToken cancellationToken = default);
+
+    // Checks whether a user can create branches
+    // under a particular headquarters.
+    Task<bool> CanCreateBranchAsync(
+        Guid userId,
+        Guid parentChurchId,
         CancellationToken cancellationToken = default);
 }
