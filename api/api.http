@@ -1,24 +1,122 @@
+# CJ CMS - API HTTP Requests
+
 @BaseUrl = http://localhost:5094
 
+# Set CMS_TEST_PASSWORD in your local environment.
+# Do not commit passwords or access tokens to Git.
 
+@Email = superkingsely@gmail.com
+@Password=superjesus1.c
+# @Password = {{$processEnv CMS_TEST_PASSWORD}}
 
+# Headquarters and branch IDs
+@HeadquartersId = f1da1df9-859c-4b14-99d4-f0718b8c9df1
+@BranchId = 9ee34a91-012d-46db-9e03-5c2869374d25
 
+### ==================================================
+### 1. AUTHENTICATION
+### ==================================================
+
+# @name login
 POST {{BaseUrl}}/api/auth/login
 Content-Type: application/json
 
 {
-  "email": "superkingsely@gmail.com",
-  "password": "superjesus1.c"
+  "email": "{{Email}}",
+  "password": "{{Password}}"
 }
 
+###
+
+# Automatically extracts the access token from login response.
+@token = {{login.response.body.accessToken}}
+
+### Get protected user information
+GET {{BaseUrl}}/api/test-auth/protected
+Authorization: Bearer {{token}}
 
 ### Refresh access token
+# The REST Client cookie jar should retain the refresh cookie
+# returned by login. The refresh token is HttpOnly.
 POST {{BaseUrl}}/api/auth/refresh
-Content-Type: application/json
-
-
 
 ### Logout
 POST {{BaseUrl}}/api/auth/logout
 
+### ==================================================
+### 2. CHURCH MANAGEMENT
+### ==================================================
 
+### Get all churches accessible to the logged-in user
+GET {{BaseUrl}}/api/churches
+Authorization: Bearer {{token}}
+
+###
+
+### Activate headquarters church
+PATCH {{BaseUrl}}/api/churches/{{HeadquartersId}}/activate
+Authorization: Bearer {{token}}
+
+### ==================================================
+### 3. BRANCH MANAGEMENT
+### ==================================================
+
+### Create a branch under headquarters
+POST {{BaseUrl}}/api/churches/{{HeadquartersId}}/branches
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Audit Test Church - Ikeja Branch",
+  "slug": "audit-test-ikeja-branch",
+  "description": "First branch of Audit Test Church",
+  "city": "Ikeja",
+  "stateOrProvince": "Lagos",
+  "countryCode": "NG",
+  "timeZone": "Africa/Lagos",
+  "currencyCode": "NGN"
+}
+
+###
+
+### Activate a branch
+PATCH {{BaseUrl}}/api/churches/branches/{{BranchId}}/activate
+Authorization: Bearer {{token}}
+
+### ==================================================
+### 4. CHURCH AUTHORIZATION TESTS
+### ==================================================
+
+### Check access to headquarters
+GET {{BaseUrl}}/api/test-auth/churches/{{HeadquartersId}}/access
+Authorization: Bearer {{token}}
+
+###
+
+### Check access to branch
+GET {{BaseUrl}}/api/test-auth/churches/{{BranchId}}/access
+Authorization: Bearer {{token}}
+
+###
+
+### Check ChurchAdmin role at headquarters
+GET {{BaseUrl}}/api/test-auth/churches/{{HeadquartersId}}/roles/CHURCH_ADMIN
+Authorization: Bearer {{token}}
+
+### ==================================================
+### 5. REGISTRATION
+### ==================================================
+
+### Bootstrap SuperAdmin
+POST {{BaseUrl}}/api/registration/super-admin/bootstrap
+Content-Type: application/json
+
+### Register SubAdmin
+# Replace the body with the DTO expected by your endpoint.
+POST {{BaseUrl}}/api/register/sub-admin/{{HeadquartersId}}
+Content-Type: application/json
+
+### Register Church User
+# Replace the body with the DTO expected by your endpoint.
+POST {{BaseUrl}}/api/register/user/{{HeadquartersId}}
+Content-Type: application/json
