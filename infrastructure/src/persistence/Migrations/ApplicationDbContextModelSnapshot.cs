@@ -77,6 +77,9 @@ namespace infrastructure.src.Persistence.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("TEXT");
 
+                    b.Property<Guid?>("ParentChurchId")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("PhoneNumber")
                         .HasMaxLength(30)
                         .HasColumnType("TEXT");
@@ -114,10 +117,91 @@ namespace infrastructure.src.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ParentChurchId");
+
                     b.HasIndex("Slug")
                         .IsUnique();
 
                     b.ToTable("Churches", (string)null);
+                });
+
+            modelBuilder.Entity("domain.src.Entities.MembershipTransfer", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset?>("ApprovedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("ApprovedBy")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("FromChurchId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset?>("LastModifiedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid?>("LastModifiedBy")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("RequestedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("RequestedBy")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("ToChurchId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApprovedBy");
+
+                    b.HasIndex("FromChurchId");
+
+                    b.HasIndex("RequestedAt");
+
+                    b.HasIndex("RequestedBy");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("ToChurchId");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasFilter("\"Status\" = 'Pending'");
+
+                    b.ToTable("MembershipTransfers", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_MembershipTransfers_DifferentBranches", "\"FromChurchId\" <> \"ToChurchId\"");
+                        });
                 });
 
             modelBuilder.Entity("domain.src.Entities.RefreshToken", b =>
@@ -446,6 +530,54 @@ namespace infrastructure.src.Persistence.Migrations
                     b.ToTable("UserRoles", (string)null);
                 });
 
+            modelBuilder.Entity("domain.src.Entities.Church", b =>
+                {
+                    b.HasOne("domain.src.Entities.Church", "ParentChurch")
+                        .WithMany("Branches")
+                        .HasForeignKey("ParentChurchId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("ParentChurch");
+                });
+
+            modelBuilder.Entity("domain.src.Entities.MembershipTransfer", b =>
+                {
+                    b.HasOne("domain.src.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("ApprovedBy")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("domain.src.Entities.Church", "FromChurch")
+                        .WithMany()
+                        .HasForeignKey("FromChurchId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("domain.src.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("RequestedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("domain.src.Entities.Church", "ToChurch")
+                        .WithMany()
+                        .HasForeignKey("ToChurchId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("domain.src.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("FromChurch");
+
+                    b.Navigation("ToChurch");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("domain.src.Entities.RefreshToken", b =>
                 {
                     b.HasOne("domain.src.Entities.User", "User")
@@ -504,6 +636,8 @@ namespace infrastructure.src.Persistence.Migrations
 
             modelBuilder.Entity("domain.src.Entities.Church", b =>
                 {
+                    b.Navigation("Branches");
+
                     b.Navigation("Members");
 
                     b.Navigation("UserRoles");
