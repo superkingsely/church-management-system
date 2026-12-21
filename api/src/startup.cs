@@ -7,6 +7,8 @@ using api.src.Auth.Login;
 using api.src.Auth.Password;
 using api.src.Auth.RefreshTokens.handler;
 using api.src.Auth.RefreshTokens.Services;
+using api.src.Features.Churches.CreateBranch;
+using api.src.Features.Churches.GetChurches;
 using api.src.Features.Registration.RegisterSuperAdmin;
 using api.src.Features.Users.Services;
 using infrastructure.src.Persistence;
@@ -42,6 +44,8 @@ public static class Startup
         builder.Services.AddScoped<
     IUserAuthorizationService,
     UserAuthorizationService>();
+        builder.Services.AddScoped<CreateBranchHandler>();
+        builder.Services.AddScoped<GetChurchesHandler>();
 
         var jwtSettings = builder.Configuration
     .GetSection(JwtSettings.SectionName)
