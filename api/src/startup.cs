@@ -7,6 +7,7 @@ using api.src.Auth.Login;
 using api.src.Auth.Password;
 using api.src.Auth.RefreshTokens.handler;
 using api.src.Auth.RefreshTokens.Services;
+using api.src.Auth.Register.RegisterUser;
 using api.src.Features.Churches.ActivateBranch;
 using api.src.Features.Churches.ActivateChurch;
 using api.src.Features.Churches.CreateBranch;
@@ -24,7 +25,13 @@ public static class Startup
     public static void AddAppservices(this WebApplicationBuilder builder)
     {
         builder.Services.AddOpenApi();
-        builder.Services.AddControllers();
+        builder.Services
+     .AddControllers()
+     .AddJsonOptions(options =>
+     {
+         options.JsonSerializerOptions.Converters.Add(
+             new System.Text.Json.Serialization.JsonStringEnumConverter());
+     });
         var connectionstring = builder.Configuration.GetConnectionString("DefaultConnection");
         if (string.IsNullOrWhiteSpace(connectionstring))
         {
@@ -50,6 +57,7 @@ public static class Startup
         builder.Services.AddScoped<GetChurchesHandler>();
         builder.Services.AddScoped<ActivateChurchHandler>();
         builder.Services.AddScoped<ActivateBranchHandler>();
+        builder.Services.AddScoped<RegisterUserHandler>();
 
         var jwtSettings = builder.Configuration
     .GetSection(JwtSettings.SectionName)

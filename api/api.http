@@ -120,3 +120,24 @@ Content-Type: application/json
 # Replace the body with the DTO expected by your endpoint.
 POST {{BaseUrl}}/api/register/user/{{HeadquartersId}}
 Content-Type: application/json
+
+###==================================
+
+###Registerusercontroller
+
+###=====================================
+
+### Register Church User (Demo)
+POST {{BaseUrl}}/api/auth/register/user/{{HeadquartersId}}
+Content-Type: application/json
+
+{
+  "firstName": "John",
+  "lastName": "Doe",
+  "middleName": "Michael",
+  "email": "john.doe.demo@example.com",
+  "phoneNumber": "+2348012345678",
+  "password": "JohnDoe@2026Secure",
+  "confirmPassword": "JohnDoe@2026Secure"
+}
+
