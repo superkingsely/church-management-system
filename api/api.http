@@ -1,22 +1,30 @@
-# CJ CMS - API HTTP Requests
-
+# ==================================================
+# CJ CMS - API HTTP REQUESTS
+# ==================================================
+@newchurchpassword=newchurch
+@confirmnewchurchpassword=newchurch
 @BaseUrl = http://localhost:5094
 
-# Set CMS_TEST_PASSWORD in your local environment.
-# Do not commit passwords or access tokens to Git.
-
+# Authentication credentials
 @Email = superkingsely@gmail.com
-@Password=superjesus1.c
-# @Password = {{$processEnv CMS_TEST_PASSWORD}}
+# Set CMS_TEST_PASSWORD in your local environment.
+@Password = {{$processEnv CMS_TEST_PASSWORD}}
 
 # Headquarters and branch IDs
 @HeadquartersId = f1da1df9-859c-4b14-99d4-f0718b8c9df1
 @BranchId = 9ee34a91-012d-46db-9e03-5c2869374d25
 
-### ==================================================
-### 1. AUTHENTICATION
-### ==================================================
+# Membership ID (replace with a pending membership ID)
+@MembershipId = bd86d8f6-2d40-49a1-95f5-58664084fd29
 
+
+# ==================================================
+# 1. AUTHENTICATION
+# Controller: LoginController
+# Route: /api/auth
+# ==================================================
+
+### Login
 # @name login
 POST {{BaseUrl}}/api/auth/login
 Content-Type: application/json
@@ -28,40 +36,77 @@ Content-Type: application/json
 
 ###
 
-# Automatically extracts the access token from login response.
+# Extract access token automatically
 @token = {{login.response.body.accessToken}}
 
-### Get protected user information
+### Get Protected User Information
 GET {{BaseUrl}}/api/test-auth/protected
 Authorization: Bearer {{token}}
 
-### Refresh access token
-# The REST Client cookie jar should retain the refresh cookie
-# returned by login. The refresh token is HttpOnly.
+### Refresh Access Token
 POST {{BaseUrl}}/api/auth/refresh
 
 ### Logout
 POST {{BaseUrl}}/api/auth/logout
 
-### ==================================================
-### 2. CHURCH MANAGEMENT
-### ==================================================
 
-### Get all churches accessible to the logged-in user
+# ==================================================
+# 2. SUPER ADMIN REGISTRATION
+# Controller: RegisterSuperAdminController
+# ==================================================
+
+### Bootstrap Super Admin
+POST {{BaseUrl}}/api/registration/super-admin/bootstrap
+Content-Type: application/json
+
+
+# ==================================================
+# 3. USER REGISTRATION
+# Controller: RegisterUserController
+# Route: /api/auth/register/user
+# ==================================================
+
+### Register Church User
+POST {{BaseUrl}}/api/auth/register/user/{{HeadquartersId}}
+Content-Type: application/json
+
+{
+  "firstName": "John",
+  "lastName": "Doe",
+  "middleName": "Michael",
+  "email": "john.doe.demo1@example.com",
+  "phoneNumber": "+2348012345678",
+  "password": "JohnDoe@2026Secure",
+  "confirmPassword": "JohnDoe@2026Secure"
+}
+
+
+# ==================================================
+# 4. CHURCH MANAGEMENT
+# Controllers:
+# - GetChurchesController
+# - ActivateChurchController
+# ==================================================
+
+### Get All Churches Accessible to Logged-in User
 GET {{BaseUrl}}/api/churches
 Authorization: Bearer {{token}}
 
 ###
 
-### Activate headquarters church
+### Activate Headquarters Church
 PATCH {{BaseUrl}}/api/churches/{{HeadquartersId}}/activate
 Authorization: Bearer {{token}}
 
-### ==================================================
-### 3. BRANCH MANAGEMENT
-### ==================================================
 
-### Create a branch under headquarters
+# ==================================================
+# 5. BRANCH MANAGEMENT
+# Controllers:
+# - CreateBranchController
+# - ActivateBranchController
+# ==================================================
+
+### Create Branch Under Headquarters
 POST {{BaseUrl}}/api/churches/{{HeadquartersId}}/branches
 Authorization: Bearer {{token}}
 Content-Type: application/json
@@ -79,65 +124,94 @@ Content-Type: application/json
 
 ###
 
-### Activate a branch
+### Activate Branch
 PATCH {{BaseUrl}}/api/churches/branches/{{BranchId}}/activate
 Authorization: Bearer {{token}}
 
-### ==================================================
-### 4. CHURCH AUTHORIZATION TESTS
-### ==================================================
 
-### Check access to headquarters
+# ==================================================
+# 6. MEMBERSHIP MANAGEMENT
+# Controllers:
+# - GetPendingMembershipsController
+# - ApproveMembershipController
+# - GetActiveMembersController
+# ==================================================
+
+### Get All Pending Membership Requests
+GET {{BaseUrl}}/api/churches/memberships/pending
+Authorization: Bearer {{token}}
+
+###
+
+### Approve Membership Request
+PATCH {{BaseUrl}}/api/churches/memberships/{{MembershipId}}/approve
+Authorization: Bearer {{token}}
+
+###
+
+### Get All Active Members of Headquarters
+GET {{BaseUrl}}/api/churches/{{HeadquartersId}}/members/active
+Authorization: Bearer {{token}}
+
+###
+
+### Get All Active Members of Branch
+GET {{BaseUrl}}/api/churches/{{BranchId}}/members/active
+Authorization: Bearer {{token}}
+
+
+# ==================================================
+# 7. CHURCH AUTHORIZATION TESTS
+# Controller: TestAuthorizationController (verify actual name)
+# ==================================================
+
+### Check Access to Headquarters
 GET {{BaseUrl}}/api/test-auth/churches/{{HeadquartersId}}/access
 Authorization: Bearer {{token}}
 
 ###
 
-### Check access to branch
+### Check Access to Branch
 GET {{BaseUrl}}/api/test-auth/churches/{{BranchId}}/access
 Authorization: Bearer {{token}}
 
 ###
 
-### Check ChurchAdmin role at headquarters
+### Check ChurchAdmin Role at Headquarters
 GET {{BaseUrl}}/api/test-auth/churches/{{HeadquartersId}}/roles/CHURCH_ADMIN
 Authorization: Bearer {{token}}
+### ==========================================
+### RegisterHeadquartersController
+### ==========================================
 
-### ==================================================
-### 5. REGISTRATION
-### ==================================================
-
-### Bootstrap SuperAdmin
-POST {{BaseUrl}}/api/registration/super-admin/bootstrap
-Content-Type: application/json
-
-### Register SubAdmin
-# Replace the body with the DTO expected by your endpoint.
-POST {{BaseUrl}}/api/register/sub-admin/{{HeadquartersId}}
-Content-Type: application/json
-
-### Register Church User
-# Replace the body with the DTO expected by your endpoint.
-POST {{BaseUrl}}/api/register/user/{{HeadquartersId}}
-Content-Type: application/json
-
-###==================================
-
-###Registerusercontroller
-
-###=====================================
-
-### Register Church User (Demo)
-POST {{BaseUrl}}/api/auth/register/user/{{HeadquartersId}}
+### Register a new headquarters and founding administrator
+POST {{BaseUrl}}/api/churches/register-headquarters
 Content-Type: application/json
 
 {
-  "firstName": "John",
-  "lastName": "Doe",
-  "middleName": "Michael",
-  "email": "john.doe.demo@example.com",
-  "phoneNumber": "+2348012345678",
-  "password": "JohnDoe@2026Secure",
-  "confirmPassword": "JohnDoe@2026Secure"
-}
+  "churchName": "Kingdom Life Assembly",
+  "slug": "kingdom-life-assembly",
+  "description": "A church committed to spreading the gospel.",
+  "churchEmail": "info@kingdomlife.example",
+  "churchPhoneNumber": "+2348012345678",
+  "website": "https://kingdomlife.example",
 
+  "addressLine1": "12 Church Street",
+  "addressLine2": "",
+  "city": "Lagos",
+  "stateOrProvince": "Lagos",
+  "postalCode": "100001",
+  "countryCode": "NG",
+
+  "timeZone": "Africa/Lagos",
+  "currencyCode": "NGN",
+
+  "adminFirstName": "David",
+  "adminLastName": "Johnson",
+  "adminMiddleName": "Samuel",
+  "adminEmail": "david.johnson@example.com",
+  "adminPhoneNumber": "+2348098765432",
+
+  "password": "{{newchurchpassword}}",
+  "confirmPassword": "{{confirmnewchurchpassword}}"
+}

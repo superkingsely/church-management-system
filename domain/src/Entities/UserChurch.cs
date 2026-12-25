@@ -19,4 +19,6 @@ public class UserChurch : BaseEntity
     public DateTimeOffset? LeftAt { get; set; }
 
     public bool IsDefaultChurch { get; set; }
+     // Identifies the person who registered the headquarters.
+    public bool IsFoundingAdmin { get; set; }
 }

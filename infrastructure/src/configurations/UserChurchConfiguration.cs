@@ -24,6 +24,9 @@ public class UserChurchConfiguration : IEntityTypeConfiguration<UserChurch>
         builder.Property(uc => uc.IsDefaultChurch)
             .HasDefaultValue(false);
 
+        builder.Property(uc => uc.IsFoundingAdmin)
+            .HasDefaultValue(false);
+
         // User relationship
         builder.HasOne(uc => uc.User)
             .WithMany(u => u.ChurchMemberships)

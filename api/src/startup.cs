@@ -10,8 +10,12 @@ using api.src.Auth.RefreshTokens.Services;
 using api.src.Auth.Register.RegisterUser;
 using api.src.Features.Churches.ActivateBranch;
 using api.src.Features.Churches.ActivateChurch;
+using api.src.Features.Churches.ApproveMembership;
 using api.src.Features.Churches.CreateBranch;
+using api.src.Features.Churches.GetActiveMembers;
 using api.src.Features.Churches.GetChurches;
+using api.src.Features.Churches.GetPendingMemberships;
+using api.src.Features.Churches.RegisterHeadquarters;
 using api.src.Features.Registration.RegisterSuperAdmin;
 using api.src.Features.Users.Services;
 using infrastructure.src.Persistence;
@@ -58,6 +62,10 @@ public static class Startup
         builder.Services.AddScoped<ActivateChurchHandler>();
         builder.Services.AddScoped<ActivateBranchHandler>();
         builder.Services.AddScoped<RegisterUserHandler>();
+        builder.Services.AddScoped<ApproveMembershipHandler>();
+        builder.Services.AddScoped<GetPendingMembershipsHandler>();
+        builder.Services.AddScoped<GetActiveMembersHandler>();
+        builder.Services.AddScoped<RegisterHeadquartersHandler>();
 
         var jwtSettings = builder.Configuration
     .GetSection(JwtSettings.SectionName)
