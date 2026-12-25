@@ -57,11 +57,14 @@ public class RegisterUserHandler(
         {
             FirstName = request.FirstName.Trim(),
             LastName = request.LastName.Trim(),
+
             MiddleName = string.IsNullOrWhiteSpace(request.MiddleName)
                 ? null
                 : request.MiddleName.Trim(),
+
             Email = email,
             NormalizedEmail = normalizedEmail,
+
             PhoneNumber = string.IsNullOrWhiteSpace(request.PhoneNumber)
                 ? null
                 : request.PhoneNumber.Trim()
@@ -72,26 +75,25 @@ public class RegisterUserHandler(
             user,
             request.Password);
 
-        // 6. Create a pending church membership.
+        // 6. Create the pending membership.
         var membership = new UserChurch
         {
             UserId = user.Id,
-            User = user,
             ChurchId = church.Id,
-            Church = church,
             Status = MembershipStatus.Pending,
             JoinedAt = null,
             LeftAt = null,
             IsDefaultChurch = true
         };
 
-        // 7. Save the account and membership together.
+        // 7. Add both entities.
         context.Users.Add(user);
         context.UserChurches.Add(membership);
 
+        // 8. Save both records.
         await context.SaveChangesAsync(cancellationToken);
 
-        // 8. Return safe registration information.
+        // 9. Return safe registration information.
         return new RegisterUserResponse
         {
             UserId = user.Id,
