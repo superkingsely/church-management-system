@@ -8,7 +8,7 @@
 # Authentication credentials
 @Email = superkingsely@gmail.com
 # Set CMS_TEST_PASSWORD in your local environment.
-@Password = {{$processEnv CMS_TEST_PASSWORD}}
+@Password = superjesus1.c
 
 # Headquarters and branch IDs
 @HeadquartersId = f1da1df9-859c-4b14-99d4-f0718b8c9df1
@@ -32,6 +32,14 @@ Content-Type: application/json
 {
   "email": "{{Email}}",
   "password": "{{Password}}"
+}
+### Login as mfm-hq founding administrator
+POST {{BaseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "mfm@gmail.com",
+  "password": "{{newchurchpassword}}"
 }
 
 ###
@@ -91,12 +99,17 @@ Content-Type: application/json
 ### Get All Churches Accessible to Logged-in User
 GET {{BaseUrl}}/api/churches
 Authorization: Bearer {{token}}
+### Get churches accessible to mfm founder
+GET {{BaseUrl}}/api/churches
+Authorization: Bearer {{founderLogin.response.body.accessToken}}
 
 ###
 
 ### Activate Headquarters Church
 PATCH {{BaseUrl}}/api/churches/{{HeadquartersId}}/activate
 Authorization: Bearer {{token}}
+
+
 
 
 # ==================================================
@@ -112,8 +125,8 @@ Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "name": "Audit Test Church - Ikeja Branch",
-  "slug": "audit-test-ikeja-branch",
+  "name": "mfm casoo",
+  "slug": "mfm-casoo",
   "description": "First branch of Audit Test Church",
   "city": "Ikeja",
   "stateOrProvince": "Lagos",
@@ -121,6 +134,14 @@ Content-Type: application/json
   "timeZone": "Africa/Lagos",
   "currencyCode": "NGN"
 }
+
+### ==========================================
+### ActivateChurchController
+### ==========================================
+
+### Activate headquarters and approve founding administrator
+PATCH {{BaseUrl}}/api/churches/0a18d862-a2db-45c9-848b-745ce2d26fd9/activate
+Authorization: Bearer {{token}}
 
 ###
 
@@ -189,8 +210,8 @@ POST {{BaseUrl}}/api/churches/register-headquarters
 Content-Type: application/json
 
 {
-  "churchName": "Kingdom Life Assembly",
-  "slug": "kingdom-life-assembly",
+  "churchName": "mfm-hq",
+  "slug": "mfm-hq",
   "description": "A church committed to spreading the gospel.",
   "churchEmail": "info@kingdomlife.example",
   "churchPhoneNumber": "+2348012345678",
@@ -206,10 +227,10 @@ Content-Type: application/json
   "timeZone": "Africa/Lagos",
   "currencyCode": "NGN",
 
-  "adminFirstName": "David",
+  "adminFirstName": "Davidmfm",
   "adminLastName": "Johnson",
   "adminMiddleName": "Samuel",
-  "adminEmail": "david.johnson@example.com",
+  "adminEmail": "mfm@gmail.com",
   "adminPhoneNumber": "+2348098765432",
 
   "password": "{{newchurchpassword}}",
