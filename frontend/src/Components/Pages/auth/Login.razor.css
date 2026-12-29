@@ -1,0 +1,21 @@
+
+.form-control {
+    display: block;
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 1rem;
+    border: 1px solid var(--mud-palette-lines-inputs);
+    border-radius: 6px;
+    outline: none;
+    background: var(--mud-palette-surface);
+    color: var(--mud-palette-text-primary);
+    transition: border-color 0.2s ease;
+}
+
+.form-control:focus {
+    border-color: var(--mud-palette-primary);
+}
+
+.form-control::placeholder {
+    color: var(--mud-palette-text-disabled);
+}

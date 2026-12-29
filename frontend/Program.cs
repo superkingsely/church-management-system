@@ -1,40 +1,106 @@
-using MudBlazor.Services;
+
 using frontend.src.Components;
 using frontend.src.Services;
+using frontend.src.Services.Auth;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using MudBlazor.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add MudBlazor services
+// MudBlazor
 builder.Services.AddMudServices();
+builder.Services.AddControllers();
+
+// API configuration
 var apiBaseUrl = builder.Configuration["ApiSettings:BaseUrl"]
     ?? "http://localhost:5094/";
 
+// API HTTP client
 builder.Services.AddHttpClient<ChurchRegistrationService>(client =>
 {
     client.BaseAddress = new Uri(apiBaseUrl);
 });
+builder.Services.AddHttpClient<ApiAuthenticationClient>(client =>
+{
+    client.BaseAddress = new Uri(apiBaseUrl);
+});
 
-// Add services to the container.
-builder.Services.AddRazorComponents()
+// Distributed cache
+// Development implementation; production will use shared Redis.
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddDataProtection();
+
+builder.Services.AddScoped<
+    IApiAuthenticationSessionStore,
+    ApiAuthenticationSessionStore>();
+
+// Server-side session storage
+builder.Services.AddSession(options =>
+{
+    options.Cookie.Name = ".CJ.CMS.Session";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+
+    options.IdleTimeout = TimeSpan.FromHours(8);
+});
+
+// Cookie authentication
+builder.Services
+    .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.Cookie.Name = ".CJ.CMS.Auth";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+
+        options.LoginPath = "/login";
+        options.AccessDeniedPath = "/access-denied";
+
+        options.ExpireTimeSpan = TimeSpan.FromHours(8);
+        options.SlidingExpiration = true;
+    });
+
+builder.Services.AddAuthorization();
+
+// Blazor
+builder.Services
+    .AddRazorComponents()
     .AddInteractiveServerComponents();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// HTTP pipeline
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
-app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
+
+app.UseStatusCodePagesWithReExecute(
+    "/not-found",
+    createScopeForStatusCodePages: true);
 
 app.UseHttpsRedirection();
 
+app.UseStaticFiles();
+
+app.UseRouting();
+
+app.UseSession();
+
+app.UseAuthentication();
+
+app.UseAuthorization();
 
 app.UseAntiforgery();
 
+app.MapControllers();
+
 app.MapStaticAssets();
+
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 

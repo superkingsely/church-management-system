@@ -64,6 +64,8 @@ Content-Type: application/json
 @SuperAdminToken = {{superAdminLogin.response.body.accessToken}}
 @FounderToken = {{founderLogin.response.body.accessToken}}
 
+# @accessToken=response.body.accessToken
+
 ###
 
 ### Get Protected User Information
@@ -265,3 +267,13 @@ Authorization: Bearer {{FounderToken}}
 ### Check MFM Founder's Church Admin Role
 GET {{BaseUrl}}/api/test-auth/churches/{{MfmHeadquartersId}}/roles/CHURCH_ADMIN
 Authorization: Bearer {{FounderToken}}
+
+### Get currently authenticated user
+GET {{BaseUrl}}/api/auth/me
+Authorization: Bearer {{FounderToken}}
+Accept: application/json
+
+### Get currently authenticated user
+GET {{BaseUrl}}/api/auth/me
+Authorization: Bearer {{SuperAdminToken}}
+Accept: application/json

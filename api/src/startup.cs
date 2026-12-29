@@ -4,6 +4,7 @@ using api.src.Auth.Jwt.Interfaces;
 using api.src.Auth.Jwt.Services;
 using api.src.Auth.Jwt.Settings;
 using api.src.Auth.Login;
+using api.src.Auth.Me;
 using api.src.Auth.Password;
 using api.src.Auth.RefreshTokens.handler;
 using api.src.Auth.RefreshTokens.Services;
@@ -66,6 +67,7 @@ public static class Startup
         builder.Services.AddScoped<GetPendingMembershipsHandler>();
         builder.Services.AddScoped<GetActiveMembersHandler>();
         builder.Services.AddScoped<RegisterHeadquartersHandler>();
+        builder.Services.AddScoped<MeHandler>();
 
         var jwtSettings = builder.Configuration
     .GetSection(JwtSettings.SectionName)

@@ -1,0 +1,106 @@
+
+@page "/login"
+@layout LandingLayout
+
+<PageTitle>Login | CJ CMS</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Small" Class="py-12">
+
+    <MudPaper Elevation="3" Class="pa-6 pa-md-8">
+
+        <MudStack Spacing="3">
+
+            <MudStack AlignItems="AlignItems.Center" Spacing="1">
+                <MudText Typo="Typo.h4" Color="Color.Primary">
+                    Welcome Back
+                </MudText>
+
+                <MudText Typo="Typo.body2" Color="Color.Secondary">
+                    Sign in to your CJ CMS account.
+                </MudText>
+            </MudStack>
+
+            @if (Error == "invalid")
+            {
+                <MudAlert Severity="Severity.Error">
+                    Invalid email or password. Please try again.
+                </MudAlert>
+            }
+            else if (Error == "server")
+            {
+                <MudAlert Severity="Severity.Error">
+                    Something went wrong. Please try again later.
+                </MudAlert>
+            }
+            else if (Error == "validation")
+            {
+                <MudAlert Severity="Severity.Warning">
+                    Please enter valid login details.
+                </MudAlert>
+            }
+
+            <form action="/auth/login" method="post">
+
+                <AntiforgeryToken />
+
+                <MudStack Spacing="3">
+
+                    <div>
+                        <MudText Typo="Typo.subtitle2" Class="mb-1">
+                            Email Address
+                        </MudText>
+
+                        <input type="email"
+                               name="Email"
+                               class="form-control"
+                               placeholder="Enter your email address"
+                               maxlength="256"
+                               autocomplete="username"
+                               required />
+                    </div>
+
+                    <div>
+                        <MudText Typo="Typo.subtitle2" Class="mb-1">
+                            Password
+                        </MudText>
+
+                        <input type="password"
+                               name="Password"
+                               class="form-control"
+                               placeholder="Enter your password"
+                               maxlength="128"
+                               autocomplete="current-password"
+                               required />
+                    </div>
+
+                    <MudButton ButtonType="ButtonType.Submit"
+                               Variant="Variant.Filled"
+                               Color="Color.Primary"
+                               FullWidth="true"
+                               Size="Size.Large">
+                        Sign In
+                    </MudButton>
+
+                </MudStack>
+
+            </form>
+
+            <MudDivider />
+
+            <MudText Typo="Typo.body2" Align="Align.Center">
+                Don't have a church account?
+                <MudLink Href="/register-church">
+                    Register your church
+                </MudLink>
+            </MudText>
+
+        </MudStack>
+
+    </MudPaper>
+
+</MudContainer>
+
+@code {
+    [SupplyParameterFromQuery(Name = "error")]
+    public string? Error { get; set; }
+}
