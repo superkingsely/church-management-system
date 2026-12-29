@@ -1,20 +1,32 @@
 # ==================================================
 # CJ CMS - API HTTP REQUESTS
 # ==================================================
-@newchurchpassword=newchurch
-@confirmnewchurchpassword=newchurch
+
 @BaseUrl = http://localhost:5094
 
-# Authentication credentials
-@Email = superkingsely@gmail.com
-# Set CMS_TEST_PASSWORD in your local environment.
-@Password = superjesus1.c
+# ==================================================
+# TEST CREDENTIALS
+# ==================================================
 
-# Headquarters and branch IDs
+# Set CMS_TEST_PASSWORD in your local environment.
+@SuperAdminEmail = superkingsely@gmail.com
+@SuperAdminPassword = superjesus1.c
+
+# Set CMS_MFM_PASSWORD in your local environment.
+@FounderEmail = mfm@gmail.com
+@FounderPassword = newchurch
+
+# ==================================================
+# TEST IDs
+# ==================================================
+
 @HeadquartersId = f1da1df9-859c-4b14-99d4-f0718b8c9df1
 @BranchId = 9ee34a91-012d-46db-9e03-5c2869374d25
 
-# Membership ID (replace with a pending membership ID)
+# MFM Headquarters
+@MfmHeadquartersId = 0a18d862-a2db-45c9-848b-745ce2d26fd9
+
+# Replace with an actual pending membership ID before approval.
 @MembershipId = bd86d8f6-2d40-49a1-95f5-58664084fd29
 
 
@@ -24,35 +36,46 @@
 # Route: /api/auth
 # ==================================================
 
-### Login
-# @name login
+### Login as Super Admin
+# @name superAdminLogin
 POST {{BaseUrl}}/api/auth/login
 Content-Type: application/json
 
 {
-  "email": "{{Email}}",
-  "password": "{{Password}}"
-}
-### Login as mfm-hq founding administrator
-POST {{BaseUrl}}/api/auth/login
-Content-Type: application/json
-
-{
-  "email": "mfm@gmail.com",
-  "password": "{{newchurchpassword}}"
+  "email": "{{SuperAdminEmail}}",
+  "password": "{{SuperAdminPassword}}"
 }
 
 ###
 
-# Extract access token automatically
-@token = {{login.response.body.accessToken}}
+### Login as MFM Founding Administrator
+# @name founderLogin
+POST {{BaseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{FounderEmail}}",
+  "password": "{{FounderPassword}}"
+}
+
+###
+
+# Extract tokens from the respective login requests.
+@SuperAdminToken = {{superAdminLogin.response.body.accessToken}}
+@FounderToken = {{founderLogin.response.body.accessToken}}
+
+###
 
 ### Get Protected User Information
 GET {{BaseUrl}}/api/test-auth/protected
-Authorization: Bearer {{token}}
+Authorization: Bearer {{SuperAdminToken}}
+
+###
 
 ### Refresh Access Token
 POST {{BaseUrl}}/api/auth/refresh
+
+###
 
 ### Logout
 POST {{BaseUrl}}/api/auth/logout
@@ -61,6 +84,7 @@ POST {{BaseUrl}}/api/auth/logout
 # ==================================================
 # 2. SUPER ADMIN REGISTRATION
 # Controller: RegisterSuperAdminController
+# Route: /api/registration/super-admin
 # ==================================================
 
 ### Bootstrap Super Admin
@@ -69,12 +93,47 @@ Content-Type: application/json
 
 
 # ==================================================
-# 3. USER REGISTRATION
+# 3. HEADQUARTERS REGISTRATION
+# Controller: RegisterHeadquartersController
+# Route: /api/churches
+# ==================================================
+
+### Register a New Headquarters and Founding Administrator
+POST {{BaseUrl}}/api/churches/register-headquarters
+Content-Type: application/json
+
+{
+  "churchName": "Kingdom Life Assembly",
+  "slug": "kingdom-life-assembly",
+  "description": "A church committed to spreading the gospel.",
+  "churchEmail": "info@kingdomlife.example",
+  "churchPhoneNumber": "+2348012345678",
+  "website": "https://kingdomlife.example",
+  "addressLine1": "12 Church Street",
+  "addressLine2": "",
+  "city": "Lagos",
+  "stateOrProvince": "Lagos",
+  "postalCode": "100001",
+  "countryCode": "NG",
+  "timeZone": "Africa/Lagos",
+  "currencyCode": "NGN",
+  "adminFirstName": "David",
+  "adminLastName": "Johnson",
+  "adminMiddleName": "Samuel",
+  "adminEmail": "mfm@gmail.com",
+  "adminPhoneNumber": "+2348098765432",
+  "password": "{{FounderPassword}}",
+  "confirmPassword": "{{FounderPassword}}"
+}
+
+
+# ==================================================
+# 4. USER REGISTRATION
 # Controller: RegisterUserController
 # Route: /api/auth/register/user
 # ==================================================
 
-### Register Church User
+### Register a New Church Member
 POST {{BaseUrl}}/api/auth/register/user/{{HeadquartersId}}
 Content-Type: application/json
 
@@ -90,44 +149,45 @@ Content-Type: application/json
 
 
 # ==================================================
-# 4. CHURCH MANAGEMENT
+# 5. CHURCH MANAGEMENT
 # Controllers:
 # - GetChurchesController
 # - ActivateChurchController
 # ==================================================
 
-### Get All Churches Accessible to Logged-in User
+### Get Churches as Super Admin
 GET {{BaseUrl}}/api/churches
-Authorization: Bearer {{token}}
-### Get churches accessible to mfm founder
-GET {{BaseUrl}}/api/churches
-Authorization: Bearer {{founderLogin.response.body.accessToken}}
+Authorization: Bearer {{SuperAdminToken}}
 
 ###
 
-### Activate Headquarters Church
-PATCH {{BaseUrl}}/api/churches/{{HeadquartersId}}/activate
-Authorization: Bearer {{token}}
+### Get Churches as MFM Founding Administrator
+GET {{BaseUrl}}/api/churches
+Authorization: Bearer {{FounderToken}}
 
+###
 
+### Activate Headquarters as Super Admin
+PATCH {{BaseUrl}}/api/churches/{{MfmHeadquartersId}}/activate
+Authorization: Bearer {{SuperAdminToken}}
 
 
 # ==================================================
-# 5. BRANCH MANAGEMENT
+# 6. BRANCH MANAGEMENT
 # Controllers:
 # - CreateBranchController
 # - ActivateBranchController
 # ==================================================
 
-### Create Branch Under Headquarters
+### Create Branch Under Audit Test Church
 POST {{BaseUrl}}/api/churches/{{HeadquartersId}}/branches
-Authorization: Bearer {{token}}
+Authorization: Bearer {{SuperAdminToken}}
 Content-Type: application/json
 
 {
-  "name": "mfm casoo",
-  "slug": "mfm-casoo",
-  "description": "First branch of Audit Test Church",
+  "name": "New Test Branch",
+  "slug": "new-test-branch",
+  "description": "A new branch under the headquarters.",
   "city": "Ikeja",
   "stateOrProvince": "Lagos",
   "countryCode": "NG",
@@ -135,104 +195,73 @@ Content-Type: application/json
   "currencyCode": "NGN"
 }
 
-### ==========================================
-### ActivateChurchController
-### ==========================================
-
-### Activate headquarters and approve founding administrator
-PATCH {{BaseUrl}}/api/churches/0a18d862-a2db-45c9-848b-745ce2d26fd9/activate
-Authorization: Bearer {{token}}
-
 ###
 
-### Activate Branch
+### Activate Existing Branch
 PATCH {{BaseUrl}}/api/churches/branches/{{BranchId}}/activate
-Authorization: Bearer {{token}}
+Authorization: Bearer {{SuperAdminToken}}
 
 
 # ==================================================
-# 6. MEMBERSHIP MANAGEMENT
+# 7. MEMBERSHIP MANAGEMENT
 # Controllers:
 # - GetPendingMembershipsController
 # - ApproveMembershipController
 # - GetActiveMembersController
 # ==================================================
 
-### Get All Pending Membership Requests
+### Get Pending Memberships as Super Admin
 GET {{BaseUrl}}/api/churches/memberships/pending
-Authorization: Bearer {{token}}
+Authorization: Bearer {{SuperAdminToken}}
 
 ###
 
-### Approve Membership Request
+### Approve a Pending Membership
 PATCH {{BaseUrl}}/api/churches/memberships/{{MembershipId}}/approve
-Authorization: Bearer {{token}}
+Authorization: Bearer {{SuperAdminToken}}
 
 ###
 
-### Get All Active Members of Headquarters
+### Get Active Members of Headquarters
 GET {{BaseUrl}}/api/churches/{{HeadquartersId}}/members/active
-Authorization: Bearer {{token}}
+Authorization: Bearer {{SuperAdminToken}}
 
 ###
 
-### Get All Active Members of Branch
+### Get Active Members of Branch
 GET {{BaseUrl}}/api/churches/{{BranchId}}/members/active
-Authorization: Bearer {{token}}
+Authorization: Bearer {{SuperAdminToken}}
 
 
 # ==================================================
-# 7. CHURCH AUTHORIZATION TESTS
-# Controller: TestAuthorizationController (verify actual name)
+# 8. AUTHORIZATION TESTS
+# Controller: TestAuthorizationController
 # ==================================================
 
-### Check Access to Headquarters
+### Check Super Admin Access to Headquarters
 GET {{BaseUrl}}/api/test-auth/churches/{{HeadquartersId}}/access
-Authorization: Bearer {{token}}
+Authorization: Bearer {{SuperAdminToken}}
 
 ###
 
-### Check Access to Branch
+### Check Super Admin Access to Branch
 GET {{BaseUrl}}/api/test-auth/churches/{{BranchId}}/access
-Authorization: Bearer {{token}}
+Authorization: Bearer {{SuperAdminToken}}
 
 ###
 
-### Check ChurchAdmin Role at Headquarters
+### Check Church Admin Role at Headquarters
 GET {{BaseUrl}}/api/test-auth/churches/{{HeadquartersId}}/roles/CHURCH_ADMIN
-Authorization: Bearer {{token}}
-### ==========================================
-### RegisterHeadquartersController
-### ==========================================
+Authorization: Bearer {{SuperAdminToken}}
 
-### Register a new headquarters and founding administrator
-POST {{BaseUrl}}/api/churches/register-headquarters
-Content-Type: application/json
+###
 
-{
-  "churchName": "mfm-hq",
-  "slug": "mfm-hq",
-  "description": "A church committed to spreading the gospel.",
-  "churchEmail": "info@kingdomlife.example",
-  "churchPhoneNumber": "+2348012345678",
-  "website": "https://kingdomlife.example",
+### Check MFM Founder's Access to MFM Headquarters
+GET {{BaseUrl}}/api/test-auth/churches/{{MfmHeadquartersId}}/access
+Authorization: Bearer {{FounderToken}}
 
-  "addressLine1": "12 Church Street",
-  "addressLine2": "",
-  "city": "Lagos",
-  "stateOrProvince": "Lagos",
-  "postalCode": "100001",
-  "countryCode": "NG",
+###
 
-  "timeZone": "Africa/Lagos",
-  "currencyCode": "NGN",
-
-  "adminFirstName": "Davidmfm",
-  "adminLastName": "Johnson",
-  "adminMiddleName": "Samuel",
-  "adminEmail": "mfm@gmail.com",
-  "adminPhoneNumber": "+2348098765432",
-
-  "password": "{{newchurchpassword}}",
-  "confirmPassword": "{{confirmnewchurchpassword}}"
-}
+### Check MFM Founder's Church Admin Role
+GET {{BaseUrl}}/api/test-auth/churches/{{MfmHeadquartersId}}/roles/CHURCH_ADMIN
+Authorization: Bearer {{FounderToken}}

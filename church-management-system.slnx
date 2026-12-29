@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="api/api.csproj" />
   <Project Path="domain/domain.csproj" />
+  <Project Path="frontend/frontend.csproj" />
   <Project Path="infrastructure/infrastructure.csproj" />
 </Solution>
