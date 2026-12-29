@@ -1,0 +1,101 @@
+@page "/pricing"
+@layout LandingLayout
+
+<PageTitle>CJ CMS - Pricing</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="py-12">
+
+    <MudStack AlignItems="AlignItems.Center" Spacing="3" Class="mb-10">
+        <MudChip T="string" Color="Color.Primary" Variant="Variant.Outlined">
+            CJ CMS Pricing
+        </MudChip>
+
+        <MudText Typo="Typo.h3"
+                 Align="Align.Center"
+                 Class="font-weight-bold">
+            The Right Solution for Your Church
+        </MudText>
+
+        <MudText Typo="Typo.body1"
+                 Color="Color.Secondary"
+                 Align="Align.Center">
+            Whether you manage one church or multiple branches,
+            CJ CMS helps bring your administration together.
+        </MudText>
+    </MudStack>
+
+    <MudGrid Justify="Justify.Center">
+        <MudItem xs="12" sm="10" md="7">
+            <MudPaper Elevation="3" Rounded="true" Class="pa-8">
+
+                <MudStack AlignItems="AlignItems.Center" Spacing="3">
+                    <MudIcon Icon="@Icons.Material.Filled.Church"
+                             Color="Color.Primary"
+                             Size="Size.Large" />
+
+                    <MudText Typo="Typo.h4" Class="font-weight-bold">
+                        Church Management Platform
+                    </MudText>
+
+                    <MudText Typo="Typo.body1"
+                             Color="Color.Secondary"
+                             Align="Align.Center">
+                        Pricing information is available on request.
+                        Contact our team to discuss the needs of your church.
+                    </MudText>
+                </MudStack>
+
+                <MudDivider Class="my-6" />
+
+                <MudText Typo="Typo.h6" Class="mb-3">
+                    Platform capabilities
+                </MudText>
+
+                <MudList T="string" ReadOnly="true">
+                    <MudListItem Icon="@Icons.Material.Filled.CheckCircle"
+                                 IconColor="Color.Success">
+                        Church member management
+                    </MudListItem>
+
+                    <MudListItem Icon="@Icons.Material.Filled.CheckCircle"
+                                 IconColor="Color.Success">
+                        Headquarters and branch management
+                    </MudListItem>
+
+                    <MudListItem Icon="@Icons.Material.Filled.CheckCircle"
+                                 IconColor="Color.Success">
+                        Role-based administration
+                    </MudListItem>
+
+                    <MudListItem Icon="@Icons.Material.Filled.CheckCircle"
+                                 IconColor="Color.Success">
+                        Membership approval and transfers
+                    </MudListItem>
+
+                    <MudListItem Icon="@Icons.Material.Filled.CheckCircle"
+                                 IconColor="Color.Success">
+                        Secure access to church records
+                    </MudListItem>
+                </MudList>
+
+                <MudButton Href="/register-church"
+                           Color="Color.Primary"
+                           Variant="Variant.Filled"
+                           Size="Size.Large"
+                           FullWidth="true"
+                           Class="mt-6">
+                    Register Your Church
+                </MudButton>
+
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+
+    <MudText Typo="Typo.body2"
+             Color="Color.Secondary"
+             Align="Align.Center"
+             Class="mt-8">
+        Have questions about pricing? Contact the CJ CMS team for more information.
+    </MudText>
+
+</MudContainer>

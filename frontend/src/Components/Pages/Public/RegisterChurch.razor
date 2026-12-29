@@ -1,0 +1,310 @@
+@page "/register-church"
+@layout LandingLayout
+
+@using frontend.src.Models.Requests
+@using frontend.src.Models.Responses
+@using frontend.src.Services
+
+@inject ChurchRegistrationService RegistrationService
+
+<PageTitle>CJ CMS - Register Your Church</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Medium" Class="py-10">
+
+    <MudStack AlignItems="AlignItems.Center" Spacing="2" Class="mb-8">
+        <MudChip T="string" Color="Color.Primary" Variant="Variant.Outlined">
+            Church Registration
+        </MudChip>
+
+        <MudText Typo="Typo.h3" Align="Align.Center" Class="font-weight-bold">
+            Register Your Church
+        </MudText>
+
+        <MudText Color="Color.Secondary" Align="Align.Center">
+            Create your church headquarters account on CJ CMS.
+        </MudText>
+    </MudStack>
+
+    @if (_registrationCompleted && _response is not null)
+    {
+        <MudAlert Severity="Severity.Success" Variant="Variant.Outlined" Class="mb-6">
+
+            <MudText Typo="Typo.h6" Class="mb-2">
+                Registration Submitted Successfully!
+            </MudText>
+
+            @_response.Message
+
+            <MudDivider Class="my-3" />
+
+            <MudText Typo="Typo.body2">
+                **Church:** @_response.ChurchName
+            </MudText>
+
+            <MudText Typo="Typo.body2">
+                **Church Status:** @_response.ChurchStatus
+            </MudText>
+
+            <MudText Typo="Typo.body2">
+                **Administrator:** @_response.AdminFullName
+            </MudText>
+
+            <MudText Typo="Typo.body2">
+                **Membership Status:** @_response.MembershipStatus
+            </MudText>
+
+            <MudText Typo="Typo.body2" Class="mt-3">
+                Your church registration is awaiting approval by the CJ CMS
+                Super Administrator.
+            </MudText>
+        </MudAlert>
+
+        <MudButton Href="/login" Variant="Variant.Filled" Color="Color.Primary" FullWidth="true">
+            Go to Login
+        </MudButton>
+    }
+    else
+    {
+        <MudPaper Elevation="2" Rounded="true" Class="pa-6">
+
+            @if (!string.IsNullOrWhiteSpace(_errorMessage))
+            {
+                <MudAlert Severity="Severity.Error" Variant="Variant.Filled" Class="mb-5">
+                    @_errorMessage
+                </MudAlert>
+            }
+
+            <EditForm Model="_request" OnValidSubmit="SubmitAsync">
+                <DataAnnotationsValidator />
+
+                <MudText Typo="Typo.h6" Class="mb-4">
+                    1. Church Information
+                </MudText>
+
+                <MudGrid Spacing="3">
+
+                    <MudItem xs="12">
+                        <MudTextField T="string" Label="Church Name" @bind-Value="_request.ChurchName"
+                                      For="@(() => _request.ChurchName)" Variant="Variant.Outlined" Required="true"
+                                      FullWidth="true" />
+                    </MudItem>
+
+                    <MudItem xs="12">
+                        <MudTextField T="string" Label="Church Slug" HelperText="A unique identifier, e.g. grace-chapel"
+                                      @bind-Value="_request.Slug" For="@(() => _request.Slug)" Variant="Variant.Outlined"
+                                      Required="true" FullWidth="true" />
+                    </MudItem>
+
+                    <MudItem xs="12">
+                        <MudTextField T="string" Label="Description" @bind-Value="_request.Description"
+                                      Variant="Variant.Outlined" Lines="3" FullWidth="true" />
+                    </MudItem>
+
+                    <MudItem xs="12" md="6">
+                        <MudTextField T="string" Label="Church Email" @bind-Value="_request.ChurchEmail"
+                                      For="@(() => _request.ChurchEmail)" Variant="Variant.Outlined" FullWidth="true" />
+                    </MudItem>
+
+                    <MudItem xs="12" md="6">
+                        <MudTextField T="string" Label="Church Phone Number" @bind-Value="_request.ChurchPhoneNumber"
+                                      Variant="Variant.Outlined" FullWidth="true" />
+                    </MudItem>
+
+                    <MudItem xs="12">
+                        <MudTextField T="string" Label="Website" @bind-Value="_request.Website" Variant="Variant.Outlined"
+                                      FullWidth="true" />
+                    </MudItem>
+
+                </MudGrid>
+
+                <MudDivider Class="my-6" />
+
+                <MudText Typo="Typo.h6" Class="mb-4">
+                    2. Church Address
+                </MudText>
+
+                <MudGrid Spacing="3">
+
+                    <MudItem xs="12">
+                        <MudTextField T="string" Label="Address Line 1" @bind-Value="_request.AddressLine1"
+                                      Variant="Variant.Outlined" FullWidth="true" />
+                    </MudItem>
+
+                    <MudItem xs="12">
+                        <MudTextField T="string" Label="Address Line 2" @bind-Value="_request.AddressLine2"
+                                      Variant="Variant.Outlined" FullWidth="true" />
+                    </MudItem>
+
+                    <MudItem xs="12" md="6">
+                        <MudTextField T="string" Label="City" @bind-Value="_request.City" Variant="Variant.Outlined"
+                                      FullWidth="true" />
+                    </MudItem>
+
+                    <MudItem xs="12" md="6">
+                        <MudTextField T="string" Label="State" @bind-Value="_request.StateOrProvince"
+                                      Variant="Variant.Outlined" FullWidth="true" />
+                    </MudItem>
+
+                    <MudItem xs="12" md="6">
+                        <MudTextField T="string" Label="Postal Code" @bind-Value="_request.PostalCode"
+                                      Variant="Variant.Outlined" FullWidth="true" />
+                    </MudItem>
+
+                    <MudItem xs="12" md="6">
+                        <MudTextField T="string" Label="Country Code" @bind-Value="_request.CountryCode"
+                                      Variant="Variant.Outlined" HelperText="Example: NG" FullWidth="true" />
+                    </MudItem>
+
+                    <MudItem xs="12" md="6">
+                        <MudTextField T="string" Label="Time Zone" @bind-Value="_request.TimeZone"
+                                      Variant="Variant.Outlined" FullWidth="true" />
+                    </MudItem>
+
+                    <MudItem xs="12" md="6">
+                        <MudTextField T="string" Label="Currency Code" @bind-Value="_request.CurrencyCode"
+                                      Variant="Variant.Outlined" FullWidth="true" />
+                    </MudItem>
+
+                </MudGrid>
+
+                <MudDivider Class="my-6" />
+
+                <MudText Typo="Typo.h6" Class="mb-4">
+                    3. Founding Administrator
+                </MudText>
+
+                <MudGrid Spacing="3">
+
+                    <MudItem xs="12" md="6">
+                        <MudTextField T="string" Label="First Name" @bind-Value="_request.AdminFirstName"
+                                      For="@(() => _request.AdminFirstName)" Variant="Variant.Outlined" Required="true"
+                                      FullWidth="true" />
+                    </MudItem>
+
+                    <MudItem xs="12" md="6">
+                        <MudTextField T="string" Label="Last Name" @bind-Value="_request.AdminLastName"
+                                      For="@(() => _request.AdminLastName)" Variant="Variant.Outlined" Required="true"
+                                      FullWidth="true" />
+                    </MudItem>
+
+                    <MudItem xs="12">
+                        <MudTextField T="string" Label="Middle Name" @bind-Value="_request.AdminMiddleName"
+                                      Variant="Variant.Outlined" FullWidth="true" />
+                    </MudItem>
+
+                    <MudItem xs="12" md="6">
+                        <MudTextField T="string" Label="Administrator Email" @bind-Value="_request.AdminEmail"
+                                      For="@(() => _request.AdminEmail)" Variant="Variant.Outlined" Required="true"
+                                      FullWidth="true" />
+                    </MudItem>
+
+                    <MudItem xs="12" md="6">
+                        <MudTextField T="string" Label="Administrator Phone" @bind-Value="_request.AdminPhoneNumber"
+                                      Variant="Variant.Outlined" FullWidth="true" />
+                    </MudItem>
+
+                    <MudItem xs="12" md="6">
+                        <MudTextField T="string" Label="Password" InputType="InputType.Password"
+                                      @bind-Value="_request.Password" For="@(() => _request.Password)" Variant="Variant.Outlined"
+                                      Required="true" FullWidth="true" />
+                    </MudItem>
+
+                    <MudItem xs="12" md="6">
+                        <MudTextField T="string" Label="Confirm Password" InputType="InputType.Password"
+                                      @bind-Value="_request.ConfirmPassword" For="@(() => _request.ConfirmPassword)"
+                                      Variant="Variant.Outlined" Required="true" FullWidth="true" />
+                    </MudItem>
+
+                </MudGrid>
+
+                <MudDivider Class="my-6" />
+
+                <MudText Color="Color.Secondary" Typo="Typo.body2" Class="mb-4">
+                    By submitting this form, you are requesting to register
+                    your church headquarters. Your registration will remain
+                    pending until approved by a CJ CMS Super Administrator.
+                </MudText>
+
+                <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large"
+                           FullWidth="true" Disabled="_isSubmitting">
+
+                    @if (_isSubmitting)
+                    {
+                        <MudProgressCircular Indeterminate="true" Size="Size.Small" Class="mr-2" />
+                        @:Submitting...
+                    }
+                    else
+                    {
+                        <MudText>Submit Church Registration</MudText>
+                    }
+
+                </MudButton>
+
+            </EditForm>
+
+        </MudPaper>
+    }
+
+</MudContainer>
+
+@code {
+    private RegisterHeadquartersRequest _request = new();
+
+    private RegisterHeadquartersResponse? _response;
+
+    private bool _isSubmitting;
+    private bool _registrationCompleted;
+    private string? _errorMessage;
+
+    private async Task SubmitAsync()
+    {
+        if (_isSubmitting)
+            return;
+
+        _isSubmitting = true;
+        _errorMessage = null;
+
+        try
+        {
+            using var result =
+                await RegistrationService.RegisterHeadquartersAsync(_request);
+
+            if (result.IsSuccessStatusCode)
+            {
+                _response =
+                    await result.Content.ReadFromJsonAsync<RegisterHeadquartersResponse>();
+
+                if (_response is null)
+                {
+                    _errorMessage =
+                        "Registration was submitted, but the server returned an unexpected response.";
+                    return;
+                }
+
+                _registrationCompleted = true;
+                return;
+            }
+
+            var errorContent =
+                await result.Content.ReadAsStringAsync();
+
+            _errorMessage = string.IsNullOrWhiteSpace(errorContent)
+                ? $"Registration failed. Server returned status {(int)result.StatusCode}."
+                : errorContent;
+        }
+        catch (HttpRequestException)
+        {
+            _errorMessage =
+                "Could not connect to the CJ CMS server. Please check that the API is running and try again.";
+        }
+        catch (Exception)
+        {
+            _errorMessage =
+                "An unexpected error occurred while submitting your registration.";
+        }
+        finally
+        {
+            _isSubmitting = false;
+        }
+    }
+}

@@ -1,0 +1,76 @@
+
+@inherits LayoutComponentBase
+
+<MudThemeProvider />
+<MudPopoverProvider />
+
+<MudLayout>
+    <MudAppBar Elevation="0" Color="Color.Surface" Class="px-4">
+
+        <MudText Typo="Typo.h5"  Class="font-weight-bold white-text">
+            CJ CMS
+        </MudText>
+
+        <MudSpacer />
+
+        <MudHidden Breakpoint="Breakpoint.SmAndDown">
+            <MudButton Href="/" Color="Color.Inherit" Variant="Variant.Text">
+                Home
+            </MudButton>
+
+            <MudButton Href="/features" Color="Color.Inherit" Variant="Variant.Text">
+                Features
+            </MudButton>
+
+            <MudButton Href="/pricing" Color="Color.Inherit" Variant="Variant.Text">
+                Pricing
+            </MudButton>
+        </MudHidden>
+
+        <MudButton Href="/login"
+                   Variant="Variant.Text"
+                   Color="Color.Primary"
+                   Class="ml-2">
+            Login
+        </MudButton>
+
+        <MudButton Href="/register-church"
+                   Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   Class="ml-2">
+            Register Church
+        </MudButton>
+
+    </MudAppBar>
+
+    <MudMainContent>
+        @Body
+    </MudMainContent>
+
+    <MudPaper Square="true" Elevation="0" Class="pa-6 mt-8">
+        <MudContainer MaxWidth="MaxWidth.Large">
+
+            <MudGrid AlignItems="AlignItems.Center" Spacing="3">
+
+                <MudItem xs="12" md="6">
+                    <MudText Typo="Typo.h6" Color="Color.Primary">
+                        CJ CMS
+                    </MudText>
+
+                    <MudText Typo="Typo.body2" Color="Color.Secondary">
+                        Simplifying church management through technology.
+                    </MudText>
+                </MudItem>
+
+                <MudItem xs="12" md="6" Class="d-flex justify-end">
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+                        © @DateTime.Now.Year CJ CMS. All rights reserved.
+                    </MudText>
+                </MudItem>
+
+            </MudGrid>
+
+        </MudContainer>
+    </MudPaper>
+
+</MudLayout>

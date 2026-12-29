@@ -1,10 +1,18 @@
 using MudBlazor.Services;
-using frontend.Components;
+using frontend.src.Components;
+using frontend.src.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add MudBlazor services
 builder.Services.AddMudServices();
+var apiBaseUrl = builder.Configuration["ApiSettings:BaseUrl"]
+    ?? "http://localhost:5094/";
+
+builder.Services.AddHttpClient<ChurchRegistrationService>(client =>
+{
+    client.BaseAddress = new Uri(apiBaseUrl);
+});
 
 // Add services to the container.
 builder.Services.AddRazorComponents()

@@ -1,0 +1,223 @@
+﻿
+@page "/"
+@layout LandingLayout
+
+<PageTitle>CJ CMS - Church Management Made Simple</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="py-12">
+
+    <!-- HERO SECTION -->
+    <MudGrid AlignItems="AlignItems.Center" Spacing="6">
+
+        <MudItem xs="12" md="6">
+
+            <MudChip T="string" Color="Color.Primary"
+                     Variant="Variant.Outlined"
+                     Size="Size.Small">
+                Church Management Platform
+            </MudChip>
+
+            <MudText Typo="Typo.h2"
+                     GutterBottom="true"
+                     Class="font-weight-bold mt-4">
+                Manage Your Church.
+                Connect Your Branches.
+                Grow Your Ministry.
+            </MudText>
+
+            <MudText Typo="Typo.h6"
+                     Color="Color.Secondary"
+                     Class="mb-6">
+                CJ CMS helps churches manage members, headquarters,
+                branches and church administration from one central platform.
+            </MudText>
+
+            <MudStack Row="true" Spacing="2" Class="flex-wrap">
+
+                <MudButton Href="/register-church"
+                           Color="Color.Primary"
+                           Variant="Variant.Filled"
+                           Size="Size.Large"
+                           EndIcon="@Icons.Material.Filled.ArrowForward">
+                    Register Your Church
+                </MudButton>
+
+                <MudButton Href="/features"
+                           Color="Color.Primary"
+                           Variant="Variant.Outlined"
+                           Size="Size.Large">
+                    Explore Features
+                </MudButton>
+
+            </MudStack>
+
+        </MudItem>
+
+        <MudItem xs="12" md="6">
+
+            <MudPaper Elevation="4"
+                      Rounded="true"
+                      Class="pa-6">
+
+                <MudIcon Icon="@Icons.Material.Filled.Church"
+                         Color="Color.Primary"
+                         Size="Size.Large" />
+
+                <MudText Typo="Typo.h4" Class="my-4">
+                    One Platform.
+                    Every Branch.
+                </MudText>
+
+                <MudText Color="Color.Secondary" Class="mb-4">
+                    Bring your church headquarters and branches
+                    together with organised membership and administration.
+                </MudText>
+
+                <MudDivider Class="my-4" />
+
+                <MudGrid Spacing="2">
+
+                    <MudItem xs="6">
+                        <MudIcon Icon="@Icons.Material.Filled.Groups"
+                                 Color="Color.Primary" />
+                        <MudText Typo="Typo.subtitle1">
+                            Members
+                        </MudText>
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                            Membership management
+                        </MudText>
+                    </MudItem>
+
+                    <MudItem xs="6">
+                        <MudIcon Icon="@Icons.Material.Filled.AccountTree"
+                                 Color="Color.Primary" />
+                        <MudText Typo="Typo.subtitle1">
+                            Branches
+                        </MudText>
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                            Connected church locations
+                        </MudText>
+                    </MudItem>
+
+                    <MudItem xs="6">
+                        <MudIcon Icon="@Icons.Material.Filled.AdminPanelSettings"
+                                 Color="Color.Primary" />
+                        <MudText Typo="Typo.subtitle1">
+                            Administration
+                        </MudText>
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                            Role-based management
+                        </MudText>
+                    </MudItem>
+
+                    <MudItem xs="6">
+                        <MudIcon Icon="@Icons.Material.Filled.Security"
+                                 Color="Color.Primary" />
+                        <MudText Typo="Typo.subtitle1">
+                            Security
+                        </MudText>
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                            Controlled access
+                        </MudText>
+                    </MudItem>
+
+                </MudGrid>
+
+            </MudPaper>
+
+        </MudItem>
+
+    </MudGrid>
+
+    <!-- FEATURES SECTION -->
+    <MudDivider Class="my-12" />
+
+    <MudText Typo="Typo.h3"
+             Align="Align.Center"
+             Class="font-weight-bold mb-3">
+        Everything Your Church Needs
+    </MudText>
+
+    <MudText Typo="Typo.body1"
+             Align="Align.Center"
+             Color="Color.Secondary"
+             Class="mb-8">
+        Tools designed to simplify church operations and administration.
+    </MudText>
+
+    <MudGrid Spacing="4">
+
+        <MudItem xs="12" sm="6" md="4">
+            <MudPaper Class="pa-5 h-100" Elevation="1" Rounded="true">
+                <MudIcon Icon="@Icons.Material.Filled.Groups"
+                         Color="Color.Primary"
+                         Size="Size.Large" />
+                <MudText Typo="Typo.h6" Class="my-3">
+                    Member Management
+                </MudText>
+                <MudText Color="Color.Secondary">
+                    Organise church members, manage membership requests
+                    and maintain accurate membership records.
+                </MudText>
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" sm="6" md="4">
+            <MudPaper Class="pa-5 h-100" Elevation="1" Rounded="true">
+                <MudIcon Icon="@Icons.Material.Filled.AccountTree"
+                         Color="Color.Primary"
+                         Size="Size.Large" />
+                <MudText Typo="Typo.h6" Class="my-3">
+                    Headquarters and Branches
+                </MudText>
+                <MudText Color="Color.Secondary">
+                    Manage your headquarters and connected branches
+                    within one organised church structure.
+                </MudText>
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" sm="6" md="4">
+            <MudPaper Class="pa-5 h-100" Elevation="1" Rounded="true">
+                <MudIcon Icon="@Icons.Material.Filled.AdminPanelSettings"
+                         Color="Color.Primary"
+                         Size="Size.Large" />
+                <MudText Typo="Typo.h6" Class="my-3">
+                    Role-Based Administration
+                </MudText>
+                <MudText Color="Color.Secondary">
+                    Give administrators appropriate access to the
+                    church and branches they manage.
+                </MudText>
+            </MudPaper>
+        </MudItem>
+
+    </MudGrid>
+
+    <!-- CALL TO ACTION -->
+    <MudPaper Elevation="2"
+              Rounded="true"
+              Class="pa-8 mt-12 text-center">
+
+        <MudText Typo="Typo.h3" Class="font-weight-bold mb-3">
+            Ready to Simplify Your Church Management?
+        </MudText>
+
+        <MudText Typo="Typo.body1"
+                 Color="Color.Secondary"
+                 Class="mb-6">
+            Bring your church administration and membership management
+            into one organised platform.
+        </MudText>
+
+        <MudButton Href="/register-church"
+                   Color="Color.Primary"
+                   Variant="Variant.Filled"
+                   Size="Size.Large"
+                   EndIcon="@Icons.Material.Filled.ArrowForward">
+            Get Started
+        </MudButton>
+
+    </MudPaper>
+
+</MudContainer>
