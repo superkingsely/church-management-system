@@ -45,34 +45,36 @@
 
                 <MudStack Spacing="3">
 
-                    <div>
-                        <MudText Typo="Typo.subtitle2" Class="mb-1">
-                            Email Address
-                        </MudText>
+                    <!-- Email -->
+                    <MudTextField T="string"
+                                  Label="Email Address"
+                                  Name="Email"
+                                  Placeholder="Enter your email address"
+                                  Variant="Variant.Outlined"
+                                  InputType="InputType.Email"
+                                  MaxLength="256"
+                                  AutoComplete="username"
+                                  Required="true"
+                                  FullWidth="true" />
 
-                        <input type="email"
-                               name="Email"
-                               class="form-control"
-                               placeholder="Enter your email address"
-                               maxlength="256"
-                               autocomplete="username"
-                               required />
-                    </div>
+                    <!-- Password with visibility toggle -->
+                    <MudTextField T="string"
+                                  Label="Password"
+                                  Name="Password"
+                                  @bind-Value="_password"
+                                  Placeholder="Enter your password"
+                                  Variant="Variant.Outlined"
+                                  InputType="@(_showPassword ? InputType.Text : InputType.Password)"
+                                  MaxLength="128"
+                                  AutoComplete="current-password"
+                                  Required="true"
+                                  FullWidth="true"
+                                  Adornment="Adornment.End"
+                                  AdornmentIcon="@(_showPassword ? Icons.Material.Filled.VisibilityOff : Icons.Material.Filled.Visibility)"
+                                  AdornmentAriaLabel="@(_showPassword ? "Hide password" : "Show password")"
+                                  OnAdornmentClick="TogglePasswordVisibility" />
 
-                    <div>
-                        <MudText Typo="Typo.subtitle2" Class="mb-1">
-                            Password
-                        </MudText>
-
-                        <input type="password"
-                               name="Password"
-                               class="form-control"
-                               placeholder="Enter your password"
-                               maxlength="128"
-                               autocomplete="current-password"
-                               required />
-                    </div>
-
+                    <!-- Sign In -->
                     <MudButton ButtonType="ButtonType.Submit"
                                Variant="Variant.Filled"
                                Color="Color.Primary"
@@ -101,6 +103,15 @@
 </MudContainer>
 
 @code {
+    private string _password = string.Empty;
+
+    private bool _showPassword;
+
+    private void TogglePasswordVisibility()
+    {
+        _showPassword = !_showPassword;
+    }
+
     [SupplyParameterFromQuery(Name = "error")]
     public string? Error { get; set; }
 }

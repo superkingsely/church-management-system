@@ -15,6 +15,7 @@ using api.src.Features.Churches.ApproveMembership;
 using api.src.Features.Churches.CreateBranch;
 using api.src.Features.Churches.GetActiveMembers;
 using api.src.Features.Churches.GetChurches;
+using api.src.Features.Churches.GetPendingChurches;
 using api.src.Features.Churches.GetPendingMemberships;
 using api.src.Features.Churches.RegisterHeadquarters;
 using api.src.Features.Dashboard.GetPlatformStatistics;
@@ -70,6 +71,7 @@ public static class Startup
         builder.Services.AddScoped<RegisterHeadquartersHandler>();
         builder.Services.AddScoped<MeHandler>();
         builder.Services.AddScoped<GetPlatformStatisticsHandler>();
+        builder.Services.AddScoped<GetPendingChurchesHandler>();
 
         var jwtSettings = builder.Configuration
     .GetSection(JwtSettings.SectionName)
