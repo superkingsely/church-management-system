@@ -1,0 +1,173 @@
+
+@page "/church"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "CHURCH_USER")]
+@layout ChurchLayout
+
+@using Microsoft.AspNetCore.Components.Authorization
+@using frontend.src.Services.Auth
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject CurrentUserSessionService CurrentUserSessionService
+
+<PageTitle>Church Dashboard | CJ CMS</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="py-6">
+
+    <MudStack Spacing="4">
+
+        <div>
+            <MudText Typo="Typo.h4" GutterBottom="true">
+                Church Dashboard
+            </MudText>
+
+            <MudText Typo="Typo.body2" Color="Color.Secondary">
+                Manage your church activities and membership.
+            </MudText>
+        </div>
+
+        @if (_loading)
+        {
+            <MudProgressLinear Indeterminate="true"
+                               Color="Color.Primary" />
+
+            <MudText Typo="Typo.body2">
+                Loading your church information...
+            </MudText>
+        }
+        else if (!string.IsNullOrWhiteSpace(_error))
+        {
+            <MudAlert Severity="Severity.Error">
+                @_error
+            </MudAlert>
+        }
+        else if (_currentUser is not null)
+        {
+            <MudPaper Elevation="1" Class="pa-4">
+
+                <MudStack Spacing="2">
+
+                    <MudText Typo="Typo.h6">
+                        Welcome, @_currentUser.User.FirstName
+                        @_currentUser.User.LastName
+                    </MudText>
+
+                    <MudText Typo="Typo.body2" Color="Color.Secondary">
+                        @_currentUser.User.Email
+                    </MudText>
+
+                    @if (_currentUser.DefaultChurch is not null)
+                    {
+                        <MudDivider Class="my-2" />
+
+                        <MudText Typo="Typo.subtitle1">
+                            Default Church
+                        </MudText>
+
+                        <MudText Typo="Typo.h6" Color="Color.Primary">
+                            @_currentUser.DefaultChurch.ChurchName
+                        </MudText>
+                    }
+
+                </MudStack>
+
+            </MudPaper>
+
+            <MudText Typo="Typo.h6">
+                Your Church Memberships
+            </MudText>
+
+            @if (_accessibleMemberships.Count == 0)
+            {
+                <MudAlert Severity="Severity.Warning">
+                    You currently have no active church access.
+                </MudAlert>
+            }
+            else
+            {
+                <MudGrid Spacing="3">
+
+                    @foreach (var membership in _accessibleMemberships)
+                    {
+                        <MudItem xs="12" sm="6" md="4">
+
+                            <MudCard Elevation="1">
+
+                                <MudCardContent>
+
+                                    <MudText Typo="Typo.h6">
+                                        @membership.ChurchName
+                                    </MudText>
+
+                                    <MudText Typo="Typo.body2"
+                                             Color="Color.Secondary">
+                                        Membership:
+                                        @membership.MembershipStatus
+                                    </MudText>
+
+                                    @if (membership.IsDefaultChurch)
+                                    {
+                                        <MudChip T="string"
+                                                 Color="Color.Success"
+                                                 Size="Size.Small">
+                                            Default Church
+                                        </MudChip>
+                                    }
+
+                                </MudCardContent>
+
+                            </MudCard>
+
+                        </MudItem>
+                    }
+
+                </MudGrid>
+            }
+        }
+
+    </MudStack>
+
+</MudContainer>
+
+@code {
+    private bool _loading = true;
+    private string? _error;
+
+    private frontend.src.Models.Auth.Responses.MeResponse? _currentUser;
+
+    private List<frontend.src.Models.Auth.Responses.ChurchMembershipResponse>
+        _accessibleMemberships = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var authenticationState =
+                await AuthenticationStateProvider.GetAuthenticationStateAsync();
+
+            _currentUser =
+                await CurrentUserSessionService.GetCurrentUserAsync(
+                    authenticationState.User);
+
+            if (_currentUser is null)
+            {
+                _error = "Unable to retrieve your account information. Please sign in again.";
+                return;
+            }
+
+            _accessibleMemberships = _currentUser.ChurchMemberships.Items
+                .Where(membership => membership.CanAccessChurch)
+                .ToList();
+        }
+        catch (UnauthorizedAccessException)
+        {
+            _error = "Your session has expired. Please sign in again.";
+        }
+        catch (Exception)
+        {
+            _error = "Unable to load your church information. Please try again later.";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+}

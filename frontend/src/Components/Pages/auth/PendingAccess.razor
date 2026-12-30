@@ -1,0 +1,61 @@
+
+@page "/pending-access"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@layout LandingLayout
+
+<PageTitle>Pending Access | CJ CMS</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.Small" Class="py-12">
+
+    <MudPaper Elevation="3" Class="pa-6 pa-md-8">
+
+        <MudStack Spacing="3" AlignItems="AlignItems.Center">
+
+            <MudIcon Icon="@Icons.Material.Filled.HourglassTop"
+                     Color="Color.Warning"
+                     Size="Size.Large" />
+
+            <MudText Typo="Typo.h4"
+                     Align="Align.Center">
+                Access Pending
+            </MudText>
+
+            <MudText Typo="Typo.body1"
+                     Align="Align.Center"
+                     Color="Color.Secondary">
+                Your account is registered, but you do not currently
+                have an active church membership that grants access
+                to the church dashboard.
+            </MudText>
+
+            <MudAlert Severity="Severity.Info"
+                      Variant="Variant.Outlined">
+                Please contact your church administrator or the
+                platform support team for assistance.
+            </MudAlert>
+
+            <MudText Typo="Typo.body2"
+                     Align="Align.Center">
+                Once your membership or church access is approved,
+                sign in again to access your dashboard.
+            </MudText>
+
+            <MudDivider Class="my-2" />
+
+            <form action="/auth/logout" method="post" class="w-100">
+                <AntiforgeryToken />
+
+                <MudButton ButtonType="ButtonType.Submit"
+                           Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           FullWidth="true"
+                           StartIcon="@Icons.Material.Filled.Logout">
+                    Sign Out
+                </MudButton>
+            </form>
+
+        </MudStack>
+
+    </MudPaper>
+
+</MudContainer>

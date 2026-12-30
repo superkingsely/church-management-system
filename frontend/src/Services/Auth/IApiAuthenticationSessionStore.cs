@@ -1,4 +1,3 @@
-using frontend.src.Services.Auth;
 
 namespace frontend.src.Services.Auth;
 
@@ -10,6 +9,11 @@ public interface IApiAuthenticationSessionStore
 
     Task<ApiAuthenticationSession?> GetAsync(
         string sessionId,
+        CancellationToken cancellationToken = default);
+
+    Task UpdateAsync(
+        string sessionId,
+        ApiAuthenticationSession session,
         CancellationToken cancellationToken = default);
 
     Task RemoveAsync(

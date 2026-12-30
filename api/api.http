@@ -277,3 +277,14 @@ Accept: application/json
 GET {{BaseUrl}}/api/auth/me
 Authorization: Bearer {{SuperAdminToken}}
 Accept: application/json
+
+# ### Get Platform Statistics
+# GET {{BaseUrl}}/api/dashboard/platform-statistics
+# Authorization: Bearer {{superAdminLogin.response.body.accessToken}}
+### =====================================================
+### DASHBOARD
+### =====================================================
+
+### Get Platform Statistics (Super Admin Only)
+GET {{BaseUrl}}/api/dashboard/platform-statistics
+Authorization: Bearer {{superAdminLogin.response.body.accessToken}}

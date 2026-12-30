@@ -1,0 +1,118 @@
+
+@inherits LayoutComponentBase
+
+<MudThemeProvider />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<MudLayout>
+
+    <!-- Top navigation -->
+    <MudAppBar Elevation="1" Color="Color.Primary">
+
+        <MudIconButton Icon="@Icons.Material.Filled.Menu"
+                       Color="Color.Inherit"
+                       Edge="Edge.Start"
+                       OnClick="@ToggleDrawer" />
+
+        <MudText Typo="Typo.h6" Class="ml-2">
+            CJ CMS
+        </MudText>
+
+        <MudSpacer />
+
+        <MudText Typo="Typo.body2" Class="mr-3">
+            Church Portal
+        </MudText>
+
+        <form action="/auth/logout" method="post">
+            <AntiforgeryToken />
+
+            <MudButton ButtonType="ButtonType.Submit"
+                       Variant="Variant.Text"
+                       Color="Color.Inherit"
+                       StartIcon="@Icons.Material.Filled.Logout">
+                Logout
+            </MudButton>
+        </form>
+
+    </MudAppBar>
+
+    <!-- Sidebar -->
+    <MudDrawer @bind-Open="_drawerOpen"
+               Elevation="2"
+               Variant="DrawerVariant.Responsive"
+               Breakpoint="Breakpoint.Md">
+
+        <MudNavMenu Class="pa-3">
+
+            <MudText Typo="Typo.overline"
+                     Color="Color.Secondary"
+                     Class="px-3">
+                CHURCH MANAGEMENT
+            </MudText>
+
+            <MudNavLink Href="/church"
+                        Match="NavLinkMatch.All"
+                        Icon="@Icons.Material.Filled.Dashboard">
+                Dashboard
+            </MudNavLink>
+
+            <MudDivider Class="my-2" />
+
+            <MudText Typo="Typo.overline"
+                     Color="Color.Secondary"
+                     Class="px-3">
+                MEMBERSHIP
+            </MudText>
+
+            <MudNavLink Href="/church/members"
+                        Icon="@Icons.Material.Filled.People">
+                Members
+            </MudNavLink>
+
+            <MudNavLink Href="/church/membership-requests"
+                        Icon="@Icons.Material.Filled.PersonAdd">
+                Membership Requests
+            </MudNavLink>
+
+            <MudDivider Class="my-2" />
+
+            <MudText Typo="Typo.overline"
+                     Color="Color.Secondary"
+                     Class="px-3">
+                ORGANIZATION
+            </MudText>
+
+            <MudNavLink Href="/church/branches"
+                        Icon="@Icons.Material.Filled.AccountTree">
+                Branches
+            </MudNavLink>
+
+            <MudNavLink Href="/church/settings"
+                        Icon="@Icons.Material.Filled.Settings">
+                Church Settings
+            </MudNavLink>
+
+        </MudNavMenu>
+
+    </MudDrawer>
+
+    <!-- Page content -->
+    <MudMainContent>
+        <MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="pa-4 pa-md-6">
+            @Body
+        </MudContainer>
+    </MudMainContent>
+
+</MudLayout>
+
+@code {
+    private bool _drawerOpen = true;
+
+    private void ToggleDrawer()
+    {
+        _drawerOpen = !_drawerOpen;
+    }
+}

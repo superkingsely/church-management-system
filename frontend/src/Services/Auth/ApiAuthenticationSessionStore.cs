@@ -1,3 +1,4 @@
+
 using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.AspNetCore.DataProtection;
@@ -23,18 +24,7 @@ public class ApiAuthenticationSessionStore(
     {
         var sessionId = Guid.NewGuid().ToString("N");
 
-        var serializedSession = JsonSerializer.Serialize(session);
-
-        var protectedSession = _protector.Protect(serializedSession);
-
-        await cache.SetStringAsync(
-            GetCacheKey(sessionId),
-            protectedSession,
-            new DistributedCacheEntryOptions
-            {
-                AbsoluteExpirationRelativeToNow = SessionLifetime
-            },
-            cancellationToken);
+        await SaveAsync(sessionId, session, cancellationToken);
 
         return sessionId;
     }
@@ -57,8 +47,7 @@ public class ApiAuthenticationSessionStore(
 
         try
         {
-            var serializedSession = _protector.Unprotect(
-                protectedSession);
+            var serializedSession = _protector.Unprotect(protectedSession);
 
             return JsonSerializer.Deserialize<ApiAuthenticationSession>(
                 serializedSession);
@@ -75,6 +64,27 @@ public class ApiAuthenticationSessionStore(
         }
     }
 
+    public async Task UpdateAsync(
+        string sessionId,
+        ApiAuthenticationSession session,
+        CancellationToken cancellationToken = default)
+    {
+        if (!Guid.TryParseExact(sessionId, "N", out _))
+            throw new ArgumentException("Invalid session identifier.");
+
+        var cacheKey = GetCacheKey(sessionId);
+
+        var existingSession = await cache.GetAsync(
+            cacheKey,
+            cancellationToken);
+
+        if (existingSession is null)
+            throw new InvalidOperationException(
+                "The authentication session no longer exists.");
+
+        await SaveAsync(sessionId, session, cancellationToken);
+    }
+
     public Task RemoveAsync(
         string sessionId,
         CancellationToken cancellationToken = default)
@@ -87,8 +97,25 @@ public class ApiAuthenticationSessionStore(
             cancellationToken);
     }
 
-    private static string GetCacheKey(string sessionId)
+    private async Task SaveAsync(
+        string sessionId,
+        ApiAuthenticationSession session,
+        CancellationToken cancellationToken)
     {
-        return $"cj-cms:auth-session:{sessionId}";
+        var serializedSession = JsonSerializer.Serialize(session);
+
+        var protectedSession = _protector.Protect(serializedSession);
+
+        await cache.SetStringAsync(
+            GetCacheKey(sessionId),
+            protectedSession,
+            new DistributedCacheEntryOptions
+            {
+                AbsoluteExpirationRelativeToNow = SessionLifetime
+            },
+            cancellationToken);
     }
+
+    private static string GetCacheKey(string sessionId)
+        => $"cj-cms:auth-session:{sessionId}";
 }

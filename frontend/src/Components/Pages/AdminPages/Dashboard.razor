@@ -1,0 +1,326 @@
+
+@page "/admin"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "SUPER_ADMIN")]
+@layout AdminLayout
+
+@using Microsoft.AspNetCore.Components.Authorization
+@using frontend.src.Services.Auth
+@using frontend.src.Services.Dashboard
+@using frontend.src.Models.Dashboard
+
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject CurrentUserSessionService CurrentUserSessionService
+@inject PlatformDashboardService PlatformDashboardService
+
+<PageTitle>Admin Dashboard | CJ CMS</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="py-6">
+
+    <MudStack Spacing="4">
+
+        <!-- Dashboard Header -->
+        <div>
+            <MudText Typo="Typo.h4" GutterBottom="true">
+                Super Admin Dashboard
+            </MudText>
+
+            <MudText Typo="Typo.body2" Color="Color.Secondary">
+                Monitor and manage the CJ CMS platform.
+            </MudText>
+        </div>
+
+        @if (_loading)
+        {
+            <MudProgressLinear Indeterminate="true"
+                               Color="Color.Primary" />
+
+            <MudText Typo="Typo.body2">
+                Loading platform statistics...
+            </MudText>
+        }
+        else if (!string.IsNullOrWhiteSpace(_error))
+        {
+            <MudAlert Severity="Severity.Error">
+                @_error
+            </MudAlert>
+
+            <MudButton Variant="Variant.Outlined"
+                       Color="Color.Primary"
+                       OnClick="LoadDashboardAsync">
+                Retry
+            </MudButton>
+        }
+        else if (_currentUser is not null && _statistics is not null)
+        {
+            <!-- Welcome Section -->
+            <MudPaper Elevation="1" Class="pa-4">
+                <MudStack Spacing="2">
+
+                    <MudText Typo="Typo.h6">
+                        Welcome, @_currentUser.User.FirstName
+                        @_currentUser.User.LastName
+                    </MudText>
+
+                    <MudText Typo="Typo.body2"
+                             Color="Color.Secondary">
+                        @_currentUser.User.Email
+                    </MudText>
+
+                    <MudChip T="string"
+                             Color="Color.Success"
+                             Variant="Variant.Outlined">
+                        Super Administrator
+                    </MudChip>
+
+                </MudStack>
+            </MudPaper>
+
+            <!-- Church Statistics -->
+            <MudText Typo="Typo.h5">
+                Church Overview
+            </MudText>
+
+            <MudGrid Spacing="3">
+
+                <MudItem xs="12" sm="6" md="3">
+                    <MudCard Elevation="1">
+                        <MudCardContent>
+                            <MudText Typo="Typo.body2"
+                                     Color="Color.Secondary">
+                                Total Churches
+                            </MudText>
+
+                            <MudText Typo="Typo.h4">
+                                @_statistics.TotalChurches
+                            </MudText>
+                        </MudCardContent>
+                    </MudCard>
+                </MudItem>
+
+                <MudItem xs="12" sm="6" md="3">
+                    <MudCard Elevation="1">
+                        <MudCardContent>
+                            <MudText Typo="Typo.body2"
+                                     Color="Color.Secondary">
+                                Headquarters
+                            </MudText>
+
+                            <MudText Typo="Typo.h4">
+                                @_statistics.TotalHeadquarters
+                            </MudText>
+                        </MudCardContent>
+                    </MudCard>
+                </MudItem>
+
+                <MudItem xs="12" sm="6" md="3">
+                    <MudCard Elevation="1">
+                        <MudCardContent>
+                            <MudText Typo="Typo.body2"
+                                     Color="Color.Secondary">
+                                Branches
+                            </MudText>
+
+                            <MudText Typo="Typo.h4">
+                                @_statistics.TotalBranches
+                            </MudText>
+                        </MudCardContent>
+                    </MudCard>
+                </MudItem>
+
+                <MudItem xs="12" sm="6" md="3">
+                    <MudCard Elevation="1">
+                        <MudCardContent>
+                            <MudText Typo="Typo.body2"
+                                     Color="Color.Secondary">
+                                Active Churches
+                            </MudText>
+
+                            <MudText Typo="Typo.h4"
+                                     Color="Color.Success">
+                                @_statistics.ActiveChurches
+                            </MudText>
+                        </MudCardContent>
+                    </MudCard>
+                </MudItem>
+
+            </MudGrid>
+
+            <!-- Church Status -->
+            <MudText Typo="Typo.h5">
+                Church Registration Status
+            </MudText>
+
+            <MudGrid Spacing="3">
+
+                <MudItem xs="12" sm="6" md="3">
+                    <MudCard Elevation="1">
+                        <MudCardContent>
+                            <MudText Typo="Typo.body2">
+                                Pending
+                            </MudText>
+
+                            <MudText Typo="Typo.h4"
+                                     Color="Color.Warning">
+                                @_statistics.PendingChurches
+                            </MudText>
+                        </MudCardContent>
+                    </MudCard>
+                </MudItem>
+
+                <MudItem xs="12" sm="6" md="3">
+                    <MudCard Elevation="1">
+                        <MudCardContent>
+                            <MudText Typo="Typo.body2">
+                                Suspended
+                            </MudText>
+
+                            <MudText Typo="Typo.h4"
+                                     Color="Color.Error">
+                                @_statistics.SuspendedChurches
+                            </MudText>
+                        </MudCardContent>
+                    </MudCard>
+                </MudItem>
+
+                <MudItem xs="12" sm="6" md="3">
+                    <MudCard Elevation="1">
+                        <MudCardContent>
+                            <MudText Typo="Typo.body2">
+                                Archived
+                            </MudText>
+
+                            <MudText Typo="Typo.h4">
+                                @_statistics.ArchivedChurches
+                            </MudText>
+                        </MudCardContent>
+                    </MudCard>
+                </MudItem>
+
+            </MudGrid>
+
+            <!-- User Statistics -->
+            <MudText Typo="Typo.h5">
+                Platform Users
+            </MudText>
+
+            <MudGrid Spacing="3">
+
+                <MudItem xs="12" sm="6" md="4">
+                    <MudCard Elevation="1">
+                        <MudCardContent>
+                            <MudText Typo="Typo.body2"
+                                     Color="Color.Secondary">
+                                Total Users
+                            </MudText>
+
+                            <MudText Typo="Typo.h4">
+                                @_statistics.TotalUsers
+                            </MudText>
+                        </MudCardContent>
+                    </MudCard>
+                </MudItem>
+
+                <MudItem xs="12" sm="6" md="4">
+                    <MudCard Elevation="1">
+                        <MudCardContent>
+                            <MudText Typo="Typo.body2"
+                                     Color="Color.Secondary">
+                                Active Users
+                            </MudText>
+
+                            <MudText Typo="Typo.h4"
+                                     Color="Color.Success">
+                                @_statistics.ActiveUsers
+                            </MudText>
+                        </MudCardContent>
+                    </MudCard>
+                </MudItem>
+
+                <MudItem xs="12" sm="6" md="4">
+                    <MudCard Elevation="1">
+                        <MudCardContent>
+                            <MudText Typo="Typo.body2"
+                                     Color="Color.Secondary">
+                                Inactive Users
+                            </MudText>
+
+                            <MudText Typo="Typo.h4"
+                                     Color="Color.Error">
+                                @_statistics.InactiveUsers
+                            </MudText>
+                        </MudCardContent>
+                    </MudCard>
+                </MudItem>
+
+            </MudGrid>
+
+            <!-- Refresh -->
+            <MudStack Row="true"
+                      Justify="Justify.FlexEnd">
+
+                <MudButton Variant="Variant.Outlined"
+                           Color="Color.Primary"
+                           StartIcon="@Icons.Material.Filled.Refresh"
+                           OnClick="LoadDashboardAsync">
+                    Refresh Statistics
+                </MudButton>
+
+            </MudStack>
+        }
+
+    </MudStack>
+
+</MudContainer>
+
+@code {
+    private bool _loading = true;
+    private string? _error;
+
+    private frontend.src.Models.Auth.Responses.MeResponse? _currentUser;
+
+    private PlatformStatisticsResponse? _statistics;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDashboardAsync();
+    }
+
+    private async Task LoadDashboardAsync()
+    {
+        _loading = true;
+        _error = null;
+
+        try
+        {
+            var authenticationState =
+                await AuthenticationStateProvider.GetAuthenticationStateAsync();
+
+            var principal = authenticationState.User;
+
+            _currentUser =
+                await CurrentUserSessionService.GetCurrentUserAsync(principal);
+
+            if (_currentUser is null ||
+                !_currentUser.Authorization.IsSuperAdmin)
+            {
+                _error = "Your account does not have Super Admin access.";
+                return;
+            }
+
+            _statistics =
+                await PlatformDashboardService.GetStatisticsAsync(principal);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            _error = "Your session has expired or you do not have permission. Please sign in again.";
+        }
+        catch (Exception)
+        {
+            _error = "Unable to load the platform dashboard. Please check your API connection and try again.";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+}

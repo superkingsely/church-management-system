@@ -26,26 +26,51 @@ public class BffAuthController(
         CancellationToken cancellationToken = default)
     {
         if (!ModelState.IsValid)
-           return Redirect("/login?error=validation");
+            return Redirect("/login?error=validation");
 
         string? sessionId = null;
 
         try
         {
+            // Step 1: Authenticate against the API.
             var apiSession = await apiAuthenticationClient.LoginAsync(
                 request,
                 cancellationToken);
 
+            // Step 2: Retrieve the user's actual profile and permissions.
+            var currentUser = await apiAuthenticationClient.GetCurrentUserAsync(
+                apiSession,
+                cancellationToken);
+
+            // Step 3: Store the API tokens securely on the server.
             sessionId = await sessionStore.StoreAsync(
                 apiSession,
                 cancellationToken);
 
+            // Step 4: Create the frontend authentication identity.
             var claims = new List<Claim>
             {
-                new(ClaimTypes.NameIdentifier, apiSession.User.UserId.ToString()),
-                new(ClaimTypes.Name, apiSession.User.Email),
+                new(
+                    ClaimTypes.NameIdentifier,
+                    apiSession.User.UserId.ToString()),
+
+                new(
+                    ClaimTypes.Name,
+                    apiSession.User.Email),
+
                 new(SessionClaim, sessionId)
             };
+
+            if (currentUser.Authorization.IsSuperAdmin)
+            {
+                claims.Add(new Claim(ClaimTypes.Role, "SUPER_ADMIN"));
+            }
+
+            if (currentUser.ChurchMemberships.Items.Any(
+                membership => membership.CanAccessChurch))
+            {
+                claims.Add(new Claim(ClaimTypes.Role, "CHURCH_USER"));
+            }
 
             var identity = new ClaimsIdentity(
                 claims,
@@ -65,13 +90,23 @@ public class BffAuthController(
                 principal,
                 authenticationProperties);
 
+            // Step 5: Redirect according to the API permissions.
             if (!string.IsNullOrWhiteSpace(returnUrl) &&
                 Url.IsLocalUrl(returnUrl))
             {
                 return LocalRedirect(returnUrl);
             }
 
-            return Redirect("/dashboard");
+            if (currentUser.Authorization.IsSuperAdmin)
+                return Redirect("/admin");
+
+            var canAccessChurch = currentUser.ChurchMemberships.Items
+                .Any(membership => membership.CanAccessChurch);
+
+            if (canAccessChurch)
+                return Redirect("/church");
+
+            return Redirect("/pending-access");
         }
         catch (UnauthorizedAccessException)
         {

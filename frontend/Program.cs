@@ -2,6 +2,7 @@
 using frontend.src.Components;
 using frontend.src.Services;
 using frontend.src.Services.Auth;
+using frontend.src.Services.Dashboard;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using MudBlazor.Services;
 
@@ -9,7 +10,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // MudBlazor
 builder.Services.AddMudServices();
-builder.Services.AddControllers();
+builder.Services.AddControllersWithViews();
 
 // API configuration
 var apiBaseUrl = builder.Configuration["ApiSettings:BaseUrl"]
@@ -24,6 +25,12 @@ builder.Services.AddHttpClient<ApiAuthenticationClient>(client =>
 {
     client.BaseAddress = new Uri(apiBaseUrl);
 });
+builder.Services.AddHttpClient("CJ CMS API", client =>
+{
+    client.BaseAddress = new Uri(apiBaseUrl);
+});
+builder.Services.AddScoped<AuthenticatedApiClient>();
+builder.Services.AddScoped<PlatformDashboardService>();
 
 // Distributed cache
 // Development implementation; production will use shared Redis.
@@ -33,6 +40,7 @@ builder.Services.AddDataProtection();
 builder.Services.AddScoped<
     IApiAuthenticationSessionStore,
     ApiAuthenticationSessionStore>();
+builder.Services.AddScoped<CurrentUserSessionService>();
 
 // Server-side session storage
 builder.Services.AddSession(options =>
@@ -66,6 +74,8 @@ builder.Services
 builder.Services.AddAuthorization();
 
 // Blazor
+builder.Services.AddCascadingAuthenticationState();
+
 builder.Services
     .AddRazorComponents()
     .AddInteractiveServerComponents();
