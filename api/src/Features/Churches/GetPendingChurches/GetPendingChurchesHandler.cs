@@ -71,7 +71,7 @@ public class GetPendingChurchesHandler(
                     })
                     .FirstOrDefault()!
             })
-            .OrderBy(church => church.RegisteredAt)
             .ToListAsync(cancellationToken);
+            // .OrderBy(church => church.RegisteredAt)
     }
 }

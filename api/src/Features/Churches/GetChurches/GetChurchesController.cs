@@ -1,3 +1,4 @@
+
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -17,13 +18,16 @@ public class GetChurchesController(
         var userId = currentUserService.UserId;
 
         if (userId is null)
+        {
             return Unauthorized(new
             {
                 Message = "Authentication is required."
             });
+        }
 
         var churches = await handler.HandleAsync(
-            userId.Value, cancellationToken);
+            userId.Value,
+            cancellationToken);
 
         return Ok(churches);
     }

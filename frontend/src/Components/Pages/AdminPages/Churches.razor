@@ -1,0 +1,429 @@
+
+@page "/admin/churches"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "SUPER_ADMIN")]
+@layout AdminLayout
+
+@using Microsoft.AspNetCore.Components.Authorization
+@using frontend.src.Models.Churches
+@using frontend.src.Services.Churches
+
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject ChurchesService ChurchesService
+
+<PageTitle>Churches | CJ CMS</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="py-6">
+
+    <MudStack Spacing="4">
+
+        @* Page heading *@
+        <MudStack Row="true"
+                  AlignItems="AlignItems.Center"
+                  Justify="Justify.SpaceBetween">
+
+            <div>
+                <MudText Typo="Typo.h4" GutterBottom="true">
+                    Churches
+                </MudText>
+
+                <MudText Typo="Typo.body2" Color="Color.Secondary">
+                    Manage headquarters churches and their branches.
+                </MudText>
+            </div>
+
+            <MudButton Variant="Variant.Outlined"
+                       Color="Color.Primary"
+                       StartIcon="@Icons.Material.Filled.Refresh"
+                       OnClick="LoadChurchesAsync"
+                       Disabled="_isLoading">
+                Refresh
+            </MudButton>
+
+        </MudStack>
+
+        @* Loading *@
+        @if (_isLoading)
+        {
+            <MudPaper Class="pa-6" Elevation="1">
+                <MudStack AlignItems="AlignItems.Center" Spacing="2">
+                    <MudProgressCircular Indeterminate="true"
+                                         Color="Color.Primary" />
+
+                    <MudText Color="Color.Secondary">
+                        Loading churches...
+                    </MudText>
+                </MudStack>
+            </MudPaper>
+        }
+        else if (!string.IsNullOrWhiteSpace(_errorMessage))
+        {
+            <MudAlert Severity="Severity.Error" Variant="Variant.Outlined">
+                @_errorMessage
+            </MudAlert>
+        }
+        else if (_churches is not null)
+        {
+            @* Summary cards *@
+            <MudGrid Spacing="3">
+
+                <MudItem xs="12" sm="4">
+                    <MudPaper Class="pa-4" Elevation="1">
+                        <MudStack Row="true"
+                                  AlignItems="AlignItems.Center"
+                                  Spacing="3">
+                            <MudIcon Icon="@Icons.Material.Filled.AccountBalance"
+                                     Color="Color.Primary"
+                                     Size="Size.Large" />
+
+                            <div>
+                                <MudText Typo="Typo.body2" Color="Color.Secondary">
+                                    Headquarters
+                                </MudText>
+                                <MudText Typo="Typo.h4">
+                                    @_churches.Count
+                                </MudText>
+                            </div>
+                        </MudStack>
+                    </MudPaper>
+                </MudItem>
+
+                <MudItem xs="12" sm="4">
+                    <MudPaper Class="pa-4" Elevation="1">
+                        <MudStack Row="true"
+                                  AlignItems="AlignItems.Center"
+                                  Spacing="3">
+                            <MudIcon Icon="@Icons.Material.Filled.AccountTree"
+                                     Color="Color.Success"
+                                     Size="Size.Large" />
+
+                            <div>
+                                <MudText Typo="Typo.body2" Color="Color.Secondary">
+                                    Total Branches
+                                </MudText>
+                                <MudText Typo="Typo.h4">
+                                    @GetTotalBranches()
+                                </MudText>
+                            </div>
+                        </MudStack>
+                    </MudPaper>
+                </MudItem>
+
+                <MudItem xs="12" sm="4">
+                    <MudPaper Class="pa-4" Elevation="1">
+                        <MudStack Row="true"
+                                  AlignItems="AlignItems.Center"
+                                  Spacing="3">
+                            <MudIcon Icon="@Icons.Material.Filled.Church"
+                                     Color="Color.Info"
+                                     Size="Size.Large" />
+
+                            <div>
+                                <MudText Typo="Typo.body2" Color="Color.Secondary">
+                                    Total Churches
+                                </MudText>
+                                <MudText Typo="Typo.h4">
+                                    @( _churches.Count + GetTotalBranches() )
+                                </MudText>
+                            </div>
+                        </MudStack>
+                    </MudPaper>
+                </MudItem>
+
+            </MudGrid>
+
+            @* Church list *@
+            <MudText Typo="Typo.h6">
+                Headquarters and Branches
+            </MudText>
+
+            @if (_churches.Items.Count == 0)
+            {
+                <MudAlert Severity="Severity.Info">
+                    No churches are currently available.
+                </MudAlert>
+            }
+            else
+            {
+                @foreach (var church in _churches.Items)
+                {
+                    <MudPaper @key="church.Id"
+                              Class="pa-4 mb-3"
+                              Elevation="1">
+
+                        <MudStack Spacing="3">
+
+                            @* Headquarters information *@
+                            <MudStack Row="true"
+                                      AlignItems="AlignItems.Center"
+                                      Justify="Justify.SpaceBetween"
+                                      Wrap="Wrap.Wrap">
+
+                                <MudStack Row="true"
+                                          AlignItems="AlignItems.Center"
+                                          Spacing="2">
+
+                                    <MudIcon Icon="@Icons.Material.Filled.AccountBalance"
+                                             Color="Color.Primary"
+                                             Size="Size.Large" />
+
+                                    <div>
+                                        <MudText Typo="Typo.h6">
+                                            @church.Name
+                                        </MudText>
+
+                                        <MudText Typo="Typo.caption"
+                                                 Color="Color.Secondary">
+                                            Headquarters · @church.Slug
+                                        </MudText>
+                                    </div>
+
+                                </MudStack>
+
+                                <MudChip T="string"
+                                         Color="@GetStatusColor(church.Status)"
+                                         Variant="Variant.Filled"
+                                         Size="Size.Small">
+                                    @church.Status
+                                </MudChip>
+
+                            </MudStack>
+
+                            <MudDivider />
+
+                            @* Location *@
+                            <MudStack Row="true"
+                                      AlignItems="AlignItems.Center"
+                                      Spacing="2">
+
+                                <MudIcon Icon="@Icons.Material.Filled.LocationOn"
+                                         Color="Color.Secondary"
+                                         Size="Size.Small" />
+
+                                <MudText Typo="Typo.body2"
+                                         Color="Color.Secondary">
+                                    @GetLocation(church)
+                                </MudText>
+
+                            </MudStack>
+
+                            @* Branch section *@
+                            <MudStack Row="true"
+                                      AlignItems="AlignItems.Center"
+                                      Justify="Justify.SpaceBetween">
+
+                                <MudStack Row="true"
+                                          AlignItems="AlignItems.Center"
+                                          Spacing="2">
+
+                                    <MudIcon Icon="@Icons.Material.Filled.AccountTree"
+                                             Color="Color.Secondary" />
+
+                                    <MudText Typo="Typo.subtitle2">
+                                        Branches (@church.Branches.Count)
+                                    </MudText>
+
+                                </MudStack>
+
+                                <MudButton Size="Size.Small"
+                                           Variant="Variant.Text"
+                                           Color="Color.Primary"
+                                           EndIcon="@(IsExpanded(church.Id)
+                                                ? Icons.Material.Filled.ExpandLess
+                                                : Icons.Material.Filled.ExpandMore)"
+                                           OnClick="@(() => ToggleExpanded(church.Id))">
+
+                                    @(IsExpanded(church.Id)
+                                        ? "Hide branches"
+                                        : "View branches")
+
+                                </MudButton>
+
+                            </MudStack>
+
+                            @if (IsExpanded(church.Id))
+                            {
+                                @if (church.Branches.Count == 0)
+                                {
+                                    <MudAlert Severity="Severity.Info"
+                                              Variant="Variant.Outlined"
+                                              Dense="true">
+                                        This headquarters has no registered branches.
+                                    </MudAlert>
+                                }
+                                else
+                                {
+                                    <MudStack Spacing="2">
+
+                                        @foreach (var branch in church.Branches)
+                                        {
+                                            <MudPaper @key="branch.Id"
+                                                      Class="pa-3 ml-4"
+                                                      Outlined="true">
+
+                                                <MudStack Row="true"
+                                                          AlignItems="AlignItems.Center"
+                                                          Justify="Justify.SpaceBetween"
+                                                          Wrap="Wrap.Wrap">
+
+                                                    <MudStack Row="true"
+                                                              AlignItems="AlignItems.Center"
+                                                              Spacing="2">
+
+                                                        <MudIcon Icon="@Icons.Material.Filled.AccountTree"
+                                                                 Color="Color.Success" />
+
+                                                        <div>
+                                                            <MudText Typo="Typo.subtitle1">
+                                                                @branch.Name
+                                                            </MudText>
+
+                                                            <MudText Typo="Typo.caption"
+                                                                     Color="Color.Secondary">
+                                                                @branch.Slug
+                                                            </MudText>
+                                                        </div>
+
+                                                    </MudStack>
+
+                                                    <MudChip T="string"
+                                                             Color="@GetStatusColor(branch.Status)"
+                                                             Size="Size.Small">
+                                                        @branch.Status
+                                                    </MudChip>
+
+                                                </MudStack>
+
+                                                <MudText Typo="Typo.body2"
+                                                         Color="Color.Secondary"
+                                                         Class="mt-2">
+                                                    @GetLocation(branch)
+                                                </MudText>
+
+                                            </MudPaper>
+                                        }
+
+                                    </MudStack>
+                                }
+                            }
+
+                            <MudDivider />
+
+                            <MudText Typo="Typo.caption"
+                                     Color="Color.Secondary">
+                                Registered: @church.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")
+                            </MudText>
+
+                        </MudStack>
+
+                    </MudPaper>
+                }
+            }
+        }
+
+    </MudStack>
+
+</MudContainer>
+
+@code {
+    private ChurchesResponse? _churches;
+
+    private bool _isLoading = true;
+
+    private string? _errorMessage;
+
+    private readonly HashSet<Guid> _expandedChurchIds = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadChurchesAsync();
+    }
+
+    private async Task LoadChurchesAsync()
+    {
+        _isLoading = true;
+        _errorMessage = null;
+
+        try
+        {
+            var authenticationState =
+                await AuthenticationStateProvider.GetAuthenticationStateAsync();
+
+            var principal = authenticationState.User;
+
+            _churches = await ChurchesService.GetChurchesAsync(principal);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            _errorMessage = ex.Message;
+        }
+        catch (HttpRequestException)
+        {
+            _errorMessage =
+                "Unable to connect to the CJ CMS API. Please check that the API is running.";
+        }
+        catch (Exception)
+        {
+            _errorMessage =
+                "Something went wrong while loading churches. Please try again.";
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private int GetTotalBranches()
+    {
+        if (_churches is null)
+            return 0;
+
+        return _churches.Items.Sum(CountBranches);
+    }
+
+    private static int CountBranches(ChurchResponse church)
+    {
+        return church.Branches.Count +
+               church.Branches.Sum(CountBranches);
+    }
+
+    private bool IsExpanded(Guid churchId)
+    {
+        return _expandedChurchIds.Contains(churchId);
+    }
+
+    private void ToggleExpanded(Guid churchId)
+    {
+        if (!_expandedChurchIds.Add(churchId))
+        {
+            _expandedChurchIds.Remove(churchId);
+        }
+    }
+
+    private static Color GetStatusColor(string status)
+    {
+        return status.ToLowerInvariant() switch
+        {
+            "active" => Color.Success,
+            "pending" => Color.Warning,
+            "suspended" => Color.Error,
+            "archived" => Color.Default,
+            _ => Color.Info
+        };
+    }
+
+    private static string GetLocation(ChurchResponse church)
+    {
+        var location = new[]
+        {
+            church.City,
+            church.StateOrProvince
+        }
+        .Where(value => !string.IsNullOrWhiteSpace(value));
+
+        var result = string.Join(", ", location);
+
+        return string.IsNullOrWhiteSpace(result)
+            ? "Location not provided"
+            : result;
+    }
+}

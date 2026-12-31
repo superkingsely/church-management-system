@@ -2,6 +2,7 @@
 using frontend.src.Components;
 using frontend.src.Services;
 using frontend.src.Services.Auth;
+using frontend.src.Services.Churches;
 using frontend.src.Services.Dashboard;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using MudBlazor.Services;
@@ -31,6 +32,8 @@ builder.Services.AddHttpClient("CJ CMS API", client =>
 });
 builder.Services.AddScoped<AuthenticatedApiClient>();
 builder.Services.AddScoped<PlatformDashboardService>();
+builder.Services.AddScoped<PendingChurchesService>();
+builder.Services.AddScoped<ChurchesService>();
 
 // Distributed cache
 // Development implementation; production will use shared Redis.

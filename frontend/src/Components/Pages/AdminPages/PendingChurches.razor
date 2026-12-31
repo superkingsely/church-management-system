@@ -1,0 +1,512 @@
+
+@page "/admin/pending-churches"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Roles = "SUPER_ADMIN")]
+@layout AdminLayout
+
+@using Microsoft.AspNetCore.Components.Authorization
+@using frontend.src.Models.Churches
+@using frontend.src.Services.Churches
+
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject PendingChurchesService PendingChurchesService
+
+<PageTitle>Pending Churches | CJ CMS</PageTitle>
+
+<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="py-6">
+
+    <MudStack Spacing="4">
+
+        <!-- Page Header -->
+        <MudStack Row="true"
+                  AlignItems="AlignItems.Center"
+                  Justify="Justify.SpaceBetween">
+
+            <div>
+                <MudText Typo="Typo.h4" GutterBottom="true">
+                    Pending Churches
+                </MudText>
+
+                <MudText Typo="Typo.body2" Color="Color.Secondary">
+                    Review headquarters registrations and activate approved churches.
+                </MudText>
+            </div>
+
+            <MudButton Variant="Variant.Outlined"
+                       Color="Color.Primary"
+                       StartIcon="@Icons.Material.Filled.Refresh"
+                       OnClick="LoadPendingChurchesAsync"
+                       Disabled="_loading">
+                Refresh
+            </MudButton>
+
+        </MudStack>
+
+        @if (!string.IsNullOrWhiteSpace(_success))
+        {
+            <MudAlert Severity="Severity.Success"
+                      ShowCloseIcon="true"
+                      CloseIconClicked="@(() => _success = null)">
+                @_success
+            </MudAlert>
+        }
+
+        @if (_loading)
+        {
+            <MudProgressLinear Indeterminate="true"
+                               Color="Color.Primary" />
+
+            <MudText Typo="Typo.body2">
+                Loading pending church registrations...
+            </MudText>
+        }
+        else if (!string.IsNullOrWhiteSpace(_error))
+        {
+            <MudAlert Severity="Severity.Error">
+                @_error
+            </MudAlert>
+
+            <MudButton Variant="Variant.Outlined"
+                       Color="Color.Primary"
+                       OnClick="LoadPendingChurchesAsync">
+                Try Again
+            </MudButton>
+        }
+        else if (_response is not null)
+        {
+            <!-- Summary -->
+            <MudCard Elevation="1">
+                <MudCardContent>
+                    <MudStack Row="true"
+                              AlignItems="AlignItems.Center"
+                              Spacing="3">
+
+                        <MudIcon Icon="@Icons.Material.Filled.PendingActions"
+                                 Color="Color.Warning"
+                                 Size="Size.Large" />
+
+                        <div>
+                            <MudText Typo="Typo.body2"
+                                     Color="Color.Secondary">
+                                Pending Headquarters
+                            </MudText>
+
+                            <MudText Typo="Typo.h4">
+                                @_response.Count
+                            </MudText>
+                        </div>
+
+                    </MudStack>
+                </MudCardContent>
+            </MudCard>
+
+            @if (_response.Items.Count == 0)
+            {
+                <MudPaper Elevation="1" Class="pa-8">
+                    <MudStack AlignItems="AlignItems.Center"
+                              Spacing="2">
+
+                        <MudIcon Icon="@Icons.Material.Filled.CheckCircle"
+                                 Color="Color.Success"
+                                 Size="Size.Large" />
+
+                        <MudText Typo="Typo.h6">
+                            No Pending Registrations
+                        </MudText>
+
+                        <MudText Typo="Typo.body2"
+                                 Color="Color.Secondary">
+                            All headquarters registrations have been processed.
+                        </MudText>
+
+                    </MudStack>
+                </MudPaper>
+            }
+            else
+            {
+                <MudText Typo="Typo.h5">
+                    Registration Requests
+                </MudText>
+
+                @foreach (var church in _response.Items)
+                {
+                    <MudCard Elevation="1" Class="mb-3" @key="church.ChurchId">
+
+                        <MudCardContent>
+
+                            <MudStack Spacing="3">
+
+                                <!-- Church Header -->
+                                <MudStack Row="true"
+                                          AlignItems="AlignItems.Center"
+                                          Justify="Justify.SpaceBetween">
+
+                                    <div>
+                                        <MudText Typo="Typo.h6">
+                                            @church.ChurchName
+                                        </MudText>
+
+                                        <MudText Typo="Typo.body2"
+                                                 Color="Color.Secondary">
+                                            @church.Slug
+                                        </MudText>
+                                    </div>
+
+                                    <MudChip T="string"
+                                             Color="Color.Warning"
+                                             Variant="Variant.Outlined">
+                                        @church.ChurchStatus
+                                    </MudChip>
+
+                                </MudStack>
+
+                                <MudDivider />
+
+                                <!-- Basic Information -->
+                                <MudGrid Spacing="2">
+
+                                    <MudItem xs="12" sm="6" md="4">
+                                        <MudText Typo="Typo.caption"
+                                                 Color="Color.Secondary">
+                                            Church Email
+                                        </MudText>
+
+                                        <MudText Typo="Typo.body2">
+                                            @(church.ChurchEmail ?? "Not provided")
+                                        </MudText>
+                                    </MudItem>
+
+                                    <MudItem xs="12" sm="6" md="4">
+                                        <MudText Typo="Typo.caption"
+                                                 Color="Color.Secondary">
+                                            Phone Number
+                                        </MudText>
+
+                                        <MudText Typo="Typo.body2">
+                                            @(church.ChurchPhoneNumber ?? "Not provided")
+                                        </MudText>
+                                    </MudItem>
+
+                                    <MudItem xs="12" sm="6" md="4">
+                                        <MudText Typo="Typo.caption"
+                                                 Color="Color.Secondary">
+                                            Registration Date
+                                        </MudText>
+
+                                        <MudText Typo="Typo.body2">
+                                            @church.RegisteredAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")
+                                        </MudText>
+                                    </MudItem>
+
+                                </MudGrid>
+
+                                <MudDivider />
+
+                                <!-- Founding Administrator -->
+                                <MudText Typo="Typo.subtitle1">
+                                    Founding Administrator
+                                </MudText>
+
+                                <MudGrid Spacing="2">
+
+                                    <MudItem xs="12" sm="6">
+                                        <MudText Typo="Typo.caption"
+                                                 Color="Color.Secondary">
+                                            Full Name
+                                        </MudText>
+
+                                        <MudText Typo="Typo.body2">
+                                            @church.FoundingAdministrator.FirstName
+                                            @church.FoundingAdministrator.MiddleName
+                                            @church.FoundingAdministrator.LastName
+                                        </MudText>
+                                    </MudItem>
+
+                                    <MudItem xs="12" sm="6">
+                                        <MudText Typo="Typo.caption"
+                                                 Color="Color.Secondary">
+                                            Email
+                                        </MudText>
+
+                                        <MudText Typo="Typo.body2">
+                                            @church.FoundingAdministrator.Email
+                                        </MudText>
+                                    </MudItem>
+
+                                    <MudItem xs="12" sm="6">
+                                        <MudText Typo="Typo.caption"
+                                                 Color="Color.Secondary">
+                                            Phone
+                                        </MudText>
+
+                                        <MudText Typo="Typo.body2">
+                                            @(church.FoundingAdministrator.PhoneNumber ?? "Not provided")
+                                        </MudText>
+                                    </MudItem>
+
+                                    <MudItem xs="12" sm="6">
+                                        <MudText Typo="Typo.caption"
+                                                 Color="Color.Secondary">
+                                            Membership Status
+                                        </MudText>
+
+                                        <MudChip T="string"
+                                                 Size="Size.Small"
+                                                 Color="Color.Warning">
+                                            @church.FoundingAdministrator.MembershipStatus
+                                        </MudChip>
+                                    </MudItem>
+
+                                </MudGrid>
+
+                                <!-- Details Toggle -->
+                                <MudButton Variant="Variant.Text"
+                                           Color="Color.Primary"
+                                           StartIcon="@Icons.Material.Filled.Info"
+                                           OnClick="@(() => ToggleDetails(church))">
+                                    @(_selectedChurch?.ChurchId == church.ChurchId
+                                        ? "Hide Church Details"
+                                        : "View Church Details")
+                                </MudButton>
+
+                                @if (_selectedChurch?.ChurchId == church.ChurchId)
+                                {
+                                    <MudPaper Outlined="true" Class="pa-3">
+
+                                        <MudText Typo="Typo.subtitle1">
+                                            Additional Church Information
+                                        </MudText>
+
+                                        <MudText Typo="Typo.body2">
+                                            **Description:** @(church.Description ?? "Not provided")
+                                        </MudText>
+
+                                        <MudText Typo="Typo.body2">
+                                            **Address:** @church.AddressLine1
+                                            @church.AddressLine2
+                                        </MudText>
+
+                                        <MudText Typo="Typo.body2">
+                                            **City:** @(church.City ?? "Not provided")
+                                        </MudText>
+
+                                        <MudText Typo="Typo.body2">
+                                            **State:** @(church.StateOrProvince ?? "Not provided")
+                                        </MudText>
+
+                                        <MudText Typo="Typo.body2">
+                                            **Postal Code:** @(church.PostalCode ?? "Not provided")
+                                        </MudText>
+
+                                        <MudText Typo="Typo.body2">
+                                            **Country:** @church.CountryCode
+                                        </MudText>
+
+                                        <MudText Typo="Typo.body2">
+                                            **Time Zone:** @church.TimeZone
+                                        </MudText>
+
+                                        <MudText Typo="Typo.body2">
+                                            **Currency:** @church.CurrencyCode
+                                        </MudText>
+
+                                        <MudText Typo="Typo.body2">
+                                            **Website:** @(church.Website ?? "Not provided")
+                                        </MudText>
+
+                                        <MudText Typo="Typo.body2">
+                                            **Registration Number:** @(church.RegistrationNumber ?? "Not provided")
+                                        </MudText>
+
+                                    </MudPaper>
+                                }
+
+                                <MudDivider />
+
+                                <!-- Activation Confirmation -->
+                                @if (_churchToActivate?.ChurchId == church.ChurchId)
+                                {
+                                    <MudAlert Severity="Severity.Warning">
+                                        <MudText Typo="Typo.subtitle2">
+                                            Confirm Church Activation
+                                        </MudText>
+
+                                        You are about to activate
+                                        <strong>@church.ChurchName</strong>.
+                                        The founding administrator's pending membership
+                                        will also be activated.
+                                    </MudAlert>
+
+                                    <MudStack Row="true"
+                                              Justify="Justify.FlexEnd"
+                                              Spacing="2">
+
+                                        <MudButton Variant="Variant.Text"
+                                                   Color="Color.Default"
+                                                   OnClick="CancelActivation"
+                                                   Disabled="_activating">
+                                            Cancel
+                                        </MudButton>
+
+                                        <MudButton Variant="Variant.Filled"
+                                                   Color="Color.Success"
+                                                   StartIcon="@Icons.Material.Filled.CheckCircle"
+                                                   OnClick="ActivateChurchAsync"
+                                                   Disabled="_activating">
+
+                                            @if (_activating)
+                                            {
+                                                <MudProgressCircular Size="Size.Small"
+                                                                     Indeterminate="true"
+                                                                     Class="mr-2" />
+                                                @:Activating...
+                                            }
+                                            else
+                                            {
+                                                @:Activate Church
+                                            }
+
+                                        </MudButton>
+
+                                    </MudStack>
+                                }
+                                else
+                                {
+                                    <MudStack Row="true"
+                                              Justify="Justify.FlexEnd">
+
+                                        <MudButton Variant="Variant.Filled"
+                                                   Color="Color.Success"
+                                                   StartIcon="@Icons.Material.Filled.CheckCircle"
+                                                   OnClick="@(() => RequestActivation(church))"
+                                                   Disabled="_activating">
+                                            Review & Activate
+                                        </MudButton>
+
+                                    </MudStack>
+                                }
+
+                            </MudStack>
+
+                        </MudCardContent>
+
+                    </MudCard>
+                }
+            }
+        }
+
+    </MudStack>
+
+</MudContainer>
+
+@code {
+    private bool _loading = true;
+    private bool _activating;
+
+    private string? _error;
+    private string? _success;
+
+    private PendingChurchesResponse? _response;
+
+    private PendingChurchResponse? _selectedChurch;
+    private PendingChurchResponse? _churchToActivate;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadPendingChurchesAsync();
+    }
+
+    private async Task LoadPendingChurchesAsync()
+    {
+        _loading = true;
+        _error = null;
+
+        try
+        {
+            var authenticationState =
+                await AuthenticationStateProvider.GetAuthenticationStateAsync();
+
+            var principal = authenticationState.User;
+
+            _response =
+                await PendingChurchesService.GetPendingChurchesAsync(principal);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            _error = "Your session has expired or you do not have permission to view pending churches. Please sign in again.";
+        }
+        catch (Exception)
+        {
+            _error = "Unable to load pending church registrations. Please check your API connection and try again.";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private void ToggleDetails(PendingChurchResponse church)
+    {
+        _selectedChurch =
+            _selectedChurch?.ChurchId == church.ChurchId
+                ? null
+                : church;
+    }
+
+    private void RequestActivation(PendingChurchResponse church)
+    {
+        _error = null;
+        _success = null;
+        _churchToActivate = church;
+    }
+
+    private void CancelActivation()
+    {
+        if (!_activating)
+        {
+            _churchToActivate = null;
+        }
+    }
+
+    private async Task ActivateChurchAsync()
+    {
+        if (_churchToActivate is null || _activating)
+            return;
+
+        _activating = true;
+        _error = null;
+        _success = null;
+
+        try
+        {
+            var authenticationState =
+                await AuthenticationStateProvider.GetAuthenticationStateAsync();
+
+            var principal = authenticationState.User;
+
+            var churchName = _churchToActivate.ChurchName;
+
+            await PendingChurchesService.ActivateChurchAsync(
+                principal,
+                _churchToActivate.ChurchId);
+
+            _churchToActivate = null;
+            _selectedChurch = null;
+
+            _success = $"{churchName} has been activated successfully.";
+
+            await LoadPendingChurchesAsync();
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            _error = ex.Message;
+        }
+        catch (Exception)
+        {
+            _error = "Church activation failed. Please try again.";
+        }
+        finally
+        {
+            _activating = false;
+        }
+    }
+}

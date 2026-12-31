@@ -150,14 +150,16 @@ Content-Type: application/json
 }
 
 
+
 # ==================================================
 # 5. CHURCH MANAGEMENT
 # Controllers:
 # - GetChurchesController
+# - GetPendingChurchesController
 # - ActivateChurchController
 # ==================================================
 
-### Get Churches as Super Admin
+### Get All Churches as Super Admin
 GET {{BaseUrl}}/api/churches
 Authorization: Bearer {{SuperAdminToken}}
 
@@ -166,6 +168,19 @@ Authorization: Bearer {{SuperAdminToken}}
 ### Get Churches as MFM Founding Administrator
 GET {{BaseUrl}}/api/churches
 Authorization: Bearer {{FounderToken}}
+
+###
+
+### Get Pending Headquarters Registrations (Super Admin Only)
+GET {{BaseUrl}}/api/churches/pending
+Authorization: Bearer {{SuperAdminToken}}
+Accept: application/json
+
+###
+
+### Activate Headquarters as Super Admin
+PATCH {{BaseUrl}}/api/churches/{{MfmHeadquartersId}}/activate
+Authorization: Bearer {{SuperAdminToken}}
 
 ###
 
