@@ -20,6 +20,7 @@ using api.src.Features.Churches.GetPendingMemberships;
 using api.src.Features.Churches.RegisterHeadquarters;
 using api.src.Features.Dashboard.GetPlatformStatistics;
 using api.src.Features.Registration.RegisterSuperAdmin;
+using api.src.Features.Users.GetUsers;
 using api.src.Features.Users.Services;
 using infrastructure.src.Persistence;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -72,6 +73,7 @@ public static class Startup
         builder.Services.AddScoped<MeHandler>();
         builder.Services.AddScoped<GetPlatformStatisticsHandler>();
         builder.Services.AddScoped<GetPendingChurchesHandler>();
+        builder.Services.AddScoped<GetUsersHandler>();
 
         var jwtSettings = builder.Configuration
     .GetSection(JwtSettings.SectionName)

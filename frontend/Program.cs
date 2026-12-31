@@ -4,6 +4,7 @@ using frontend.src.Services;
 using frontend.src.Services.Auth;
 using frontend.src.Services.Churches;
 using frontend.src.Services.Dashboard;
+using frontend.src.Services.Users;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using MudBlazor.Services;
 
@@ -34,6 +35,7 @@ builder.Services.AddScoped<AuthenticatedApiClient>();
 builder.Services.AddScoped<PlatformDashboardService>();
 builder.Services.AddScoped<PendingChurchesService>();
 builder.Services.AddScoped<ChurchesService>();
+builder.Services.AddScoped<UsersService>();
 
 // Distributed cache
 // Development implementation; production will use shared Redis.

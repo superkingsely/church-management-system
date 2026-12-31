@@ -303,3 +303,13 @@ Accept: application/json
 ### Get Platform Statistics (Super Admin Only)
 GET {{BaseUrl}}/api/dashboard/platform-statistics
 Authorization: Bearer {{superAdminLogin.response.body.accessToken}}
+
+
+### ==========================================
+### USERS MANAGEMENT
+### ==========================================
+
+### Get all users (Super Admin only)
+GET {{BaseUrl}}/api/users
+Authorization: Bearer  {{superAdminLogin.response.body.accessToken}}
+Accept: application/json
