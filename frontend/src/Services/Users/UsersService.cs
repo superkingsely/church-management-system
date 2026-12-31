@@ -7,16 +7,22 @@ using frontend.src.Services.Auth;
 
 namespace frontend.src.Services.Users;
 
-public class UsersService(
-    AuthenticatedApiClient authenticatedApiClient)
+public class UsersService(AuthenticatedApiClient authenticatedApiClient)
 {
     public async Task<UsersResponse> GetUsersAsync(
         ClaimsPrincipal principal,
+        int page = 1,
+        int pageSize = 10,
         CancellationToken cancellationToken = default)
     {
+        page = Math.Max(page, 1);
+        pageSize = Math.Clamp(pageSize, 1, 100);
+
+        var requestUrl = $"api/users?page={page}&pageSize={pageSize}";
+
         using var request = new HttpRequestMessage(
             HttpMethod.Get,
-            "api/users");
+            requestUrl);
 
         using var response = await authenticatedApiClient.SendAsync(
             principal,
@@ -37,9 +43,8 @@ public class UsersService(
 
         response.EnsureSuccessStatusCode();
 
-        var result = await response.Content
-            .ReadFromJsonAsync<UsersResponse>(
-                cancellationToken: cancellationToken);
+        var result = await response.Content.ReadFromJsonAsync<UsersResponse>(
+            cancellationToken: cancellationToken);
 
         return result ?? throw new InvalidOperationException(
             "The users response was empty.");

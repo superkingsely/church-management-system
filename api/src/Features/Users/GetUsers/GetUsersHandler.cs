@@ -1,6 +1,5 @@
 
 using api.src.Features.Users.GetUsers.DTOs;
-using domain.src.Entities;
 using infrastructure.src.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -8,11 +7,42 @@ namespace api.src.Features.Users.GetUsers;
 
 public class GetUsersHandler(ApplicationDbContext context)
 {
+    private const int DefaultPageSize = 10;
+    private const int MaximumPageSize = 100;
+
     public async Task<GetUsersListResponse> HandleAsync(
+        int page = 1,
+        int pageSize = DefaultPageSize,
         CancellationToken cancellationToken = default)
     {
+        // Validate pagination values.
+        page = Math.Max(page, 1);
+        pageSize = Math.Clamp(pageSize, 1, MaximumPageSize);
+
+        // Count all users before applying pagination.
+        var totalCount = await context.Users
+            .AsNoTracking()
+            .CountAsync(cancellationToken);
+
+        if (totalCount == 0)
+        {
+            return new GetUsersListResponse
+            {
+                Count = 0,
+                TotalCount = 0,
+                Page = page,
+                PageSize = pageSize,
+                Items = []
+            };
+        }
+
+        // Retrieve only users belonging to the requested page.
         var users = await context.Users
             .AsNoTracking()
+            .OrderByDescending(user => user.CreatedAt)
+            .ThenBy(user => user.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .Select(user => new GetUserResponse
             {
                 Id = user.Id,
@@ -35,20 +65,9 @@ public class GetUsersHandler(ApplicationDbContext context)
             })
             .ToListAsync(cancellationToken);
 
-        // Sort after materialization to avoid SQLite DateTimeOffset
-        // ordering translation issues.
-        users = users
-            .OrderByDescending(user => user.CreatedAt)
-            .ToList();
-
-        if (users.Count == 0)
-        {
-            return new GetUsersListResponse();
-        }
-
         var userIds = users.Select(user => user.Id).ToList();
 
-        // Load all memberships for the returned users.
+        // Load memberships belonging only to the returned users.
         var memberships = await context.UserChurches
             .AsNoTracking()
             .Where(membership => userIds.Contains(membership.UserId))
@@ -72,7 +91,7 @@ public class GetUsersHandler(ApplicationDbContext context)
             })
             .ToListAsync(cancellationToken);
 
-        // Load all assigned roles for the returned users.
+        // Load roles belonging only to the returned users.
         var roles = await context.UserRoles
             .AsNoTracking()
             .Where(userRole => userIds.Contains(userRole.UserId))
@@ -135,6 +154,9 @@ public class GetUsersHandler(ApplicationDbContext context)
         return new GetUsersListResponse
         {
             Count = users.Count,
+            TotalCount = totalCount,
+            Page = page,
+            PageSize = pageSize,
             Items = users
         };
     }

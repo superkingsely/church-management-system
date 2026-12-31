@@ -313,3 +313,17 @@ Authorization: Bearer {{superAdminLogin.response.body.accessToken}}
 GET {{BaseUrl}}/api/users
 Authorization: Bearer  {{superAdminLogin.response.body.accessToken}}
 Accept: application/json
+### Get first page of users
+GET {{BaseUrl}}/api/users?page=1&pageSize=10
+Authorization: Bearer {{superAdminLogin.response.body.accessToken}}
+Accept: application/json
+
+### Get second page of users
+GET {{BaseUrl}}/api/users?page=2&pageSize=10
+Authorization: Bearer {{superAdminLogin.response.body.accessToken}}
+Accept: application/json
+
+### Get 25 users per page
+GET {{BaseUrl}}/api/users?page=1&pageSize=25
+Authorization: Bearer {{superAdminLogin.response.body.accessToken}}
+Accept: application/json

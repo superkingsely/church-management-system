@@ -16,7 +16,9 @@ public class GetUsersController(
 {
     [HttpGet]
     public async Task<IActionResult> GetUsers(
-        CancellationToken cancellationToken)
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 10,
+        CancellationToken cancellationToken = default)
     {
         var userId = currentUserService.UserId;
 
@@ -37,7 +39,10 @@ public class GetUsersController(
             return Forbid();
         }
 
-        var users = await handler.HandleAsync(cancellationToken);
+        var users = await handler.HandleAsync(
+            page,
+            pageSize,
+            cancellationToken);
 
         return Ok(users);
     }

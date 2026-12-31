@@ -16,7 +16,6 @@
 
     <MudStack Spacing="4">
 
-        @* Page heading *@
         <MudStack Row="true"
                   AlignItems="AlignItems.Center"
                   Justify="Justify.SpaceBetween"
@@ -48,7 +47,6 @@
                 <MudStack AlignItems="AlignItems.Center" Spacing="2">
                     <MudProgressCircular Indeterminate="true"
                                          Color="Color.Primary" />
-
                     <MudText Color="Color.Secondary">
                         Loading users...
                     </MudText>
@@ -57,8 +55,7 @@
         }
         else if (!string.IsNullOrWhiteSpace(_errorMessage))
         {
-            <MudAlert Severity="Severity.Error"
-                      Variant="Variant.Outlined">
+            <MudAlert Severity="Severity.Error" Variant="Variant.Outlined">
                 @_errorMessage
             </MudAlert>
         }
@@ -72,21 +69,17 @@
                         <MudStack Row="true"
                                   AlignItems="AlignItems.Center"
                                   Spacing="3">
-
                             <MudIcon Icon="@Icons.Material.Filled.People"
                                      Color="Color.Primary"
                                      Size="Size.Large" />
-
                             <div>
                                 <MudText Typo="Typo.body2" Color="Color.Secondary">
                                     Total Users
                                 </MudText>
-
                                 <MudText Typo="Typo.h4">
-                                    @_users.Count
+                                    @_users.TotalCount
                                 </MudText>
                             </div>
-
                         </MudStack>
                     </MudPaper>
                 </MudItem>
@@ -96,21 +89,17 @@
                         <MudStack Row="true"
                                   AlignItems="AlignItems.Center"
                                   Spacing="3">
-
                             <MudIcon Icon="@Icons.Material.Filled.CheckCircle"
                                      Color="Color.Success"
                                      Size="Size.Large" />
-
                             <div>
                                 <MudText Typo="Typo.body2" Color="Color.Secondary">
-                                    Active Users
+                                    Active Users (This Page)
                                 </MudText>
-
                                 <MudText Typo="Typo.h4">
                                     @_users.Items.Count(user => user.IsActive)
                                 </MudText>
                             </div>
-
                         </MudStack>
                     </MudPaper>
                 </MudItem>
@@ -120,21 +109,17 @@
                         <MudStack Row="true"
                                   AlignItems="AlignItems.Center"
                                   Spacing="3">
-
                             <MudIcon Icon="@Icons.Material.Filled.Block"
                                      Color="Color.Error"
                                      Size="Size.Large" />
-
                             <div>
                                 <MudText Typo="Typo.body2" Color="Color.Secondary">
-                                    Inactive Users
+                                    Inactive Users (This Page)
                                 </MudText>
-
                                 <MudText Typo="Typo.h4">
                                     @_users.Items.Count(user => !user.IsActive)
                                 </MudText>
                             </div>
-
                         </MudStack>
                     </MudPaper>
                 </MudItem>
@@ -143,14 +128,13 @@
 
             @* Search and filters *@
             <MudPaper Class="pa-4" Elevation="1">
-
                 <MudGrid Spacing="3" AlignItems="AlignItems.Center">
 
                     <MudItem xs="12" md="8">
                         <MudTextField T="string"
                                       @bind-Value="_searchTerm"
                                       Immediate="true"
-                                      Placeholder="Search by name, email or phone number..."
+                                      Placeholder="Search this page by name, email or phone..."
                                       Variant="Variant.Outlined"
                                       Margin="Margin.Dense"
                                       Adornment="Adornment.Start"
@@ -181,29 +165,28 @@
                     </MudItem>
 
                 </MudGrid>
-
             </MudPaper>
 
             @* Results heading *@
             <MudStack Row="true"
                       AlignItems="AlignItems.Center"
-                      Justify="Justify.SpaceBetween">
+                      Justify="Justify.SpaceBetween"
+                      Wrap="Wrap.Wrap">
 
                 <MudText Typo="Typo.h6">
                     Registered Users
                 </MudText>
 
                 <MudText Typo="Typo.body2" Color="Color.Secondary">
-                    @FilteredUsers.Count() of @_users.Count users
+                    Showing @FilteredUsers.Count() of @_users.Count users on this page
                 </MudText>
 
             </MudStack>
 
             @if (!FilteredUsers.Any())
             {
-                <MudAlert Severity="Severity.Info"
-                          Variant="Variant.Outlined">
-                    No users match your search or selected filter.
+                <MudAlert Severity="Severity.Info" Variant="Variant.Outlined">
+                    No users match your search or selected filter on this page.
                 </MudAlert>
             }
             else
@@ -228,9 +211,7 @@
 
                                     <MudAvatar Color="Color.Primary"
                                                Size="Size.Large">
-
                                         @GetInitials(user)
-
                                     </MudAvatar>
 
                                     <div>
@@ -247,14 +228,10 @@
                                 </MudStack>
 
                                 <MudChip T="string"
-                                         Color="@(user.IsActive
-                                            ? Color.Success
-                                            : Color.Error)"
+                                         Color="@(user.IsActive ? Color.Success : Color.Error)"
                                          Variant="Variant.Filled"
                                          Size="Size.Small">
-
                                     @(user.IsActive ? "Active" : "Inactive")
-
                                 </MudChip>
 
                             </MudStack>
@@ -265,41 +242,29 @@
                             <MudGrid Spacing="2">
 
                                 <MudItem xs="12" sm="4">
-                                    <MudText Typo="Typo.caption"
-                                             Color="Color.Secondary">
+                                    <MudText Typo="Typo.caption" Color="Color.Secondary">
                                         Phone Number
                                     </MudText>
-
                                     <MudText Typo="Typo.body2">
                                         @(user.PhoneNumber ?? "Not provided")
                                     </MudText>
                                 </MudItem>
 
                                 <MudItem xs="12" sm="4">
-                                    <MudText Typo="Typo.caption"
-                                             Color="Color.Secondary">
+                                    <MudText Typo="Typo.caption" Color="Color.Secondary">
                                         Email Verification
                                     </MudText>
-
                                     <MudChip T="string"
                                              Size="Size.Small"
-                                             Color="@(user.IsEmailVerified
-                                                ? Color.Success
-                                                : Color.Warning)">
-
-                                        @(user.IsEmailVerified
-                                            ? "Verified"
-                                            : "Not verified")
-
+                                             Color="@(user.IsEmailVerified ? Color.Success : Color.Warning)">
+                                        @(user.IsEmailVerified ? "Verified" : "Not verified")
                                     </MudChip>
                                 </MudItem>
 
                                 <MudItem xs="12" sm="4">
-                                    <MudText Typo="Typo.caption"
-                                             Color="Color.Secondary">
+                                    <MudText Typo="Typo.caption" Color="Color.Secondary">
                                         Church Memberships
                                     </MudText>
-
                                     <MudText Typo="Typo.body2">
                                         @user.Memberships.Count
                                     </MudText>
@@ -314,8 +279,7 @@
                                       AlignItems="AlignItems.Center"
                                       Justify="Justify.SpaceBetween">
 
-                                <MudText Typo="Typo.caption"
-                                         Color="Color.Secondary">
+                                <MudText Typo="Typo.caption" Color="Color.Secondary">
                                     Registered:
                                     @user.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")
                                 </MudText>
@@ -328,9 +292,7 @@
                                                 : Icons.Material.Filled.ExpandMore)"
                                            OnClick="@(() => ToggleExpanded(user.Id))">
 
-                                    @(IsExpanded(user.Id)
-                                        ? "Hide details"
-                                        : "View details")
+                                    @(IsExpanded(user.Id) ? "Hide details" : "View details")
 
                                 </MudButton>
 
@@ -338,9 +300,7 @@
 
                             @if (IsExpanded(user.Id))
                             {
-                                <MudPaper Class="pa-3"
-                                          Outlined="true">
-
+                                <MudPaper Class="pa-3" Outlined="true">
                                     <MudStack Spacing="3">
 
                                         @* Account details *@
@@ -351,11 +311,9 @@
                                         <MudGrid Spacing="2">
 
                                             <MudItem xs="12" sm="6">
-                                                <MudText Typo="Typo.caption"
-                                                         Color="Color.Secondary">
+                                                <MudText Typo="Typo.caption" Color="Color.Secondary">
                                                     User ID
                                                 </MudText>
-
                                                 <MudText Typo="Typo.body2"
                                                          Style="overflow-wrap:anywhere">
                                                     @user.Id
@@ -363,11 +321,9 @@
                                             </MudItem>
 
                                             <MudItem xs="12" sm="6">
-                                                <MudText Typo="Typo.caption"
-                                                         Color="Color.Secondary">
+                                                <MudText Typo="Typo.caption" Color="Color.Secondary">
                                                     Last Login
                                                 </MudText>
-
                                                 <MudText Typo="Typo.body2">
                                                     @(user.LastLoginAt?.ToLocalTime()
                                                         .ToString("dd MMM yyyy, hh:mm tt")
@@ -376,11 +332,9 @@
                                             </MudItem>
 
                                             <MudItem xs="12" sm="6">
-                                                <MudText Typo="Typo.caption"
-                                                         Color="Color.Secondary">
+                                                <MudText Typo="Typo.caption" Color="Color.Secondary">
                                                     Email Verified At
                                                 </MudText>
-
                                                 <MudText Typo="Typo.body2">
                                                     @(user.EmailVerifiedAt?.ToLocalTime()
                                                         .ToString("dd MMM yyyy")
@@ -399,8 +353,7 @@
 
                                         @if (user.Memberships.Items.Count == 0)
                                         {
-                                            <MudText Typo="Typo.body2"
-                                                     Color="Color.Secondary">
+                                            <MudText Typo="Typo.body2" Color="Color.Secondary">
                                                 This user has no church memberships.
                                             </MudText>
                                         }
@@ -425,42 +378,31 @@
 
                                                             <MudChip T="string"
                                                                      Size="Size.Small"
-                                                                     Color="@GetMembershipColor(
-                                                                        membership.MembershipStatus)">
-
+                                                                     Color="@GetMembershipColor(membership.MembershipStatus)">
                                                                 @membership.MembershipStatus
-
                                                             </MudChip>
 
                                                         </MudStack>
 
-                                                        @if (!string.IsNullOrWhiteSpace(
-                                                            membership.ParentChurchName))
+                                                        @if (!string.IsNullOrWhiteSpace(membership.ParentChurchName))
                                                         {
-                                                            <MudText Typo="Typo.caption"
-                                                                     Color="Color.Secondary">
+                                                            <MudText Typo="Typo.caption" Color="Color.Secondary">
                                                                 Branch of @membership.ParentChurchName
                                                             </MudText>
                                                         }
 
-                                                        <MudStack Row="true"
-                                                                  Spacing="2"
-                                                                  Wrap="Wrap.Wrap">
+                                                        <MudStack Row="true" Spacing="2" Wrap="Wrap.Wrap">
 
                                                             @if (membership.IsDefaultChurch)
                                                             {
-                                                                <MudChip T="string"
-                                                                         Size="Size.Small"
-                                                                         Color="Color.Primary">
+                                                                <MudChip T="string" Size="Size.Small" Color="Color.Primary">
                                                                     Default Church
                                                                 </MudChip>
                                                             }
 
                                                             @if (membership.IsFoundingAdmin)
                                                             {
-                                                                <MudChip T="string"
-                                                                         Size="Size.Small"
-                                                                         Color="Color.Info">
+                                                                <MudChip T="string" Size="Size.Small" Color="Color.Info">
                                                                     Founding Admin
                                                                 </MudChip>
                                                             }
@@ -468,7 +410,6 @@
                                                         </MudStack>
 
                                                     </MudStack>
-
                                                 </MudPaper>
                                             }
                                         }
@@ -482,25 +423,20 @@
 
                                         @if (user.Roles.Items.Count == 0)
                                         {
-                                            <MudText Typo="Typo.body2"
-                                                     Color="Color.Secondary">
+                                            <MudText Typo="Typo.body2" Color="Color.Secondary">
                                                 No roles assigned.
                                             </MudText>
                                         }
                                         else
                                         {
-                                            <MudStack Row="true"
-                                                      Spacing="2"
-                                                      Wrap="Wrap.Wrap">
+                                            <MudStack Row="true" Spacing="2" Wrap="Wrap.Wrap">
 
                                                 @foreach (var role in user.Roles.Items)
                                                 {
                                                     <MudChip @key="role.RoleId"
                                                              T="string"
                                                              Size="Size.Small"
-                                                             Color="@(role.IsPlatformRole
-                                                                ? Color.Primary
-                                                                : Color.Info)">
+                                                             Color="@(role.IsPlatformRole ? Color.Primary : Color.Info)">
 
                                                         @role.RoleName
 
@@ -517,15 +453,78 @@
                                         }
 
                                     </MudStack>
-
                                 </MudPaper>
                             }
 
                         </MudStack>
-
                     </MudPaper>
                 }
             }
+
+            @* Pagination controls *@
+            <MudPaper Class="pa-4" Elevation="1">
+
+                <MudStack Row="true"
+                          AlignItems="AlignItems.Center"
+                          Justify="Justify.SpaceBetween"
+                          Wrap="Wrap.Wrap"
+                          Spacing="3">
+
+                    <MudStack Spacing="1">
+                        <MudText Typo="Typo.body2">
+                            Page @_users.Page of @_users.TotalPages
+                        </MudText>
+
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                            @_users.TotalCount registered users
+                        </MudText>
+                    </MudStack>
+
+                    <MudStack Row="true"
+                              AlignItems="AlignItems.Center"
+                              Spacing="2"
+                              Wrap="Wrap.Wrap">
+
+                        <MudText Typo="Typo.caption">
+                            Users per page
+                        </MudText>
+
+                        <MudSelect T="int"
+                                   Value="_pageSize"
+                                   ValueChanged="ChangePageSizeAsync"
+                                   Variant="Variant.Outlined"
+                                   Margin="Margin.Dense"
+                                   Dense="true"
+                                   Style="width:100px">
+
+                            <MudSelectItem T="int" Value="10">10</MudSelectItem>
+                            <MudSelectItem T="int" Value="25">25</MudSelectItem>
+                            <MudSelectItem T="int" Value="50">50</MudSelectItem>
+                            <MudSelectItem T="int" Value="100">100</MudSelectItem>
+
+                        </MudSelect>
+
+                        <MudButton Variant="Variant.Outlined"
+                                   Color="Color.Primary"
+                                   StartIcon="@Icons.Material.Filled.ChevronLeft"
+                                   Disabled="@(_isLoading || _users.Page <= 1)"
+                                   OnClick="PreviousPageAsync">
+                            Previous
+                        </MudButton>
+
+                        <MudButton Variant="Variant.Filled"
+                                   Color="Color.Primary"
+                                   EndIcon="@Icons.Material.Filled.ChevronRight"
+                                   Disabled="@(_isLoading || _users.Page >= _users.TotalPages)"
+                                   OnClick="NextPageAsync">
+                            Next
+                        </MudButton>
+
+                    </MudStack>
+
+                </MudStack>
+
+            </MudPaper>
         }
 
     </MudStack>
@@ -543,12 +542,16 @@
 
     private string _statusFilter = "All";
 
+    private int _currentPage = 1;
+
+    private int _pageSize = 10;
+
     private readonly HashSet<Guid> _expandedUserIds = [];
 
     private IEnumerable<UserResponse> FilteredUsers =>
         (_users?.Items ?? [])
-        .Where(MatchesSearch)
-        .Where(MatchesStatus);
+            .Where(MatchesSearch)
+            .Where(MatchesStatus);
 
     protected override async Task OnInitializedAsync()
     {
@@ -567,7 +570,13 @@
 
             var principal = authenticationState.User;
 
-            _users = await UsersService.GetUsersAsync(principal);
+            _users = await UsersService.GetUsersAsync(
+                principal,
+                _currentPage,
+                _pageSize);
+
+            _currentPage = _users.Page;
+            _pageSize = _users.PageSize;
         }
         catch (UnauthorizedAccessException ex)
         {
@@ -589,6 +598,34 @@
         }
     }
 
+    private async Task PreviousPageAsync()
+    {
+        if (_currentPage <= 1)
+            return;
+
+        _currentPage--;
+
+        await LoadUsersAsync();
+    }
+
+    private async Task NextPageAsync()
+    {
+        if (_users is null || _currentPage >= _users.TotalPages)
+            return;
+
+        _currentPage++;
+
+        await LoadUsersAsync();
+    }
+
+    private async Task ChangePageSizeAsync(int newPageSize)
+    {
+        _pageSize = newPageSize;
+        _currentPage = 1;
+
+        await LoadUsersAsync();
+    }
+
     private bool MatchesSearch(UserResponse user)
     {
         if (string.IsNullOrWhiteSpace(_searchTerm))
@@ -596,15 +633,9 @@
 
         var search = _searchTerm.Trim();
 
-        return user.FullName.Contains(
-                   search,
-                   StringComparison.OrdinalIgnoreCase)
-               || user.Email.Contains(
-                   search,
-                   StringComparison.OrdinalIgnoreCase)
-               || (user.PhoneNumber?.Contains(
-                   search,
-                   StringComparison.OrdinalIgnoreCase) ?? false);
+        return user.FullName.Contains(search, StringComparison.OrdinalIgnoreCase)
+               || user.Email.Contains(search, StringComparison.OrdinalIgnoreCase)
+               || (user.PhoneNumber?.Contains(search, StringComparison.OrdinalIgnoreCase) ?? false);
     }
 
     private bool MatchesStatus(UserResponse user)
