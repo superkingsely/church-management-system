@@ -39,8 +39,7 @@ public class GetUsersHandler(ApplicationDbContext context)
         // Retrieve only users belonging to the requested page.
         var users = await context.Users
             .AsNoTracking()
-            .OrderByDescending(user => user.CreatedAt)
-            .ThenBy(user => user.Id)
+            .OrderBy(user => user.Id)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .Select(user => new GetUserResponse
