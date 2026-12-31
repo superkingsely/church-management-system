@@ -40,15 +40,45 @@ public static class Startup
          options.JsonSerializerOptions.Converters.Add(
              new System.Text.Json.Serialization.JsonStringEnumConverter());
      });
-        var connectionstring = builder.Configuration.GetConnectionString("DefaultConnection");
-        if (string.IsNullOrWhiteSpace(connectionstring))
+
+
+        // Database provider configuration
+        var databaseProvider = builder.Configuration["DatabaseProvider"]
+            ?? "Sqlite";
+
+        var connectionStringName = databaseProvider.Equals(
+            "Postgres",
+            StringComparison.OrdinalIgnoreCase)
+                ? "PostgresConnection"
+                : "DefaultConnection";
+
+        var connectionString = builder.Configuration
+            .GetConnectionString(connectionStringName);
+
+        if (string.IsNullOrWhiteSpace(connectionString))
         {
             throw new InvalidOperationException(
-                "Database connection string 'DefaultConnection' was not found."
+                $"Database connection string '{connectionStringName}' was not found."
             );
         }
+
         builder.Services.AddDbContext<ApplicationDbContext>(options =>
-        options.UseSqlite(connectionstring));
+        {
+            if (databaseProvider.Equals("Sqlite", StringComparison.OrdinalIgnoreCase))
+            {
+                options.UseSqlite(connectionString);
+            }
+            else if (databaseProvider.Equals("Postgres", StringComparison.OrdinalIgnoreCase))
+            {
+                options.UseNpgsql(connectionString);
+            }
+            else
+            {
+                throw new InvalidOperationException(
+                    $"Unsupported database provider: {databaseProvider}"
+                );
+            }
+        });
 
         builder.Services.AddHttpContextAccessor();
 
